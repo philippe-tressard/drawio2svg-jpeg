@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import math
+import os
 from dataclasses import dataclass, field
 
 from .aretes import couche, point_libelle, tracer_arete
@@ -18,16 +19,30 @@ from .scene import Groupe, Libelle, appliquer, rotation_autour
 from .texte import lien_sur
 
 PASSES_MAX = 3                  # recadrages successifs tolérés avant d'abandonner
+VARIABLE_STRICTE = 'DRAWIO2IMG_STRICT'
+
+
+def mode_strict() -> bool:
+    """Vrai quand une erreur interne doit remonter au lieu d'être rapportée : tests et intégration
+    continue posent DRAWIO2IMG_STRICT=1, pour qu'un défaut du programme n'y passe pas pour un avertissement."""
+    return os.environ.get(VARIABLE_STRICTE) == '1'
 
 
 @dataclass
 class Journal:
-    """Ce que la conversion n'a pas pu rendre à l'identique, sans doublon."""
+    """Ce que la conversion n'a pas pu rendre à l'identique, sans doublon.
+
+    `erreurs` : ce qui manque au dessin par un défaut du programme — la sortie est incomplète."""
     avertissements: list = field(default_factory=list)
+    erreurs: list = field(default_factory=list)
 
     def avertir(self, message: str) -> None:
         if message not in self.avertissements:
             self.avertissements.append(message)
+
+    def echec(self, message: str) -> None:
+        if message not in self.erreurs:
+            self.erreurs.append(message)
 
 
 @dataclass
@@ -66,13 +81,8 @@ def _composer(diag: Diagramme, mesureur, journal: Journal, cadre: _Cadre) -> Gro
     pertes = {}     # effet de style non rendu → cellules concernées
     validees = Validees()   # arêtes déjà tracées, que les suivantes peuvent sauter (jumpStyle)
 
-    def groupe(c) -> Groupe:
-        lien = c.attributs.get('link')
-        g = Groupe(id=c.id, lien=lien if lien_sur(lien) else None, zone=c.boite if c.sommet else None)
-        if not c.visible:
-            return g
-        for perte in c.style.non_portes():
-            pertes.setdefault(perte, []).append(c.id)
+    def dessiner(c, g: Groupe):
+        """Ajoute à `g` les formes et le libellé de la cellule ; renvoie le tracé d'une arête."""
         lib = trace = None
         if c.sommet and c.boite:
             cadre.ajouter(*boite_englobante(c))
@@ -99,6 +109,25 @@ def _composer(diag: Diagramme, mesureur, journal: Journal, cadre: _Cadre) -> Gro
                 mettre_en_page(lib, mesureur)
                 _cadrer_libelle(lib, cadre)
             g.elements.append(lib)
+        return trace
+
+    def groupe(c) -> Groupe:
+        lien = c.attributs.get('link')
+        g = Groupe(id=c.id, lien=lien if lien_sur(lien) else None, zone=c.boite if c.sommet else None)
+        if not c.visible:
+            return g
+        for perte in c.style.non_portes():
+            pertes.setdefault(perte, []).append(c.id)
+        trace = None
+        try:
+            trace = dessiner(c, g)
+        except (RecursionError, MemoryError):
+            raise
+        except Exception as e:      # un défaut du programme sur une cellule ne doit pas emporter la page
+            if mode_strict():
+                raise
+            del g.elements[:]
+            journal.echec(f'cellule {c.id} non dessinée : erreur interne ({type(e).__name__} : {e})')
         if not c.replie:            # un conteneur replié cache ce qu'il contient
             g.elements += [groupe(e) for e in c.enfants]
         if trace:                   # après ses enfants, comme mxGraphView.validateCellState

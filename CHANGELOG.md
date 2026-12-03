@@ -13,5 +13,11 @@ Première version publiée.
   draw.io 32.8.0 et de mxGraph ; bibliothèque de formes de draw.io lue en local.
 - SVG à la manière de draw.io (thème adaptatif, libellés HTML) ou en texte natif ; JPEG
   suréchantillonné, rendu par bandes.
+- Lecture des exports « modifiables » de draw.io (`.drawio.svg`, `.drawio.png`) en plus des
+  `.drawio` et `.xml`.
+- Utilisable en bibliothèque : `import d2i` (`lire`, `lire_tout`, `convertir`), sorties en mémoire,
+  exceptions typées, aucun affichage.
+- Une cellule ou un écrivain en défaut ne fait pas échouer la conversion : le reste est produit, le
+  défaut est rapporté, le code de retour le dit.
 - Outil de comparaison aux exports de draw.io (`comparer.py`).
 - Entrées hostiles bornées et assainies ; limites connues dans `docs/LIMITES.md`.

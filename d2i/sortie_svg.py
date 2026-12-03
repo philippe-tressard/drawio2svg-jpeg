@@ -265,8 +265,8 @@ def _police_svg(police, souligne: bool) -> str:
                   text_decoration='underline' if souligne else None)
 
 
-def ecrire_svg(scene, chemin: str, texte: str = 'drawio', theme: str = 'adaptatif') -> None:
-    """Écrit la scène ; `texte` : « drawio » ou « natif » ; `theme` : « adaptatif » ou « clair »."""
+def texte_svg(scene, texte: str = 'drawio', theme: str = 'adaptatif') -> str:
+    """Le SVG de la scène ; `texte` : « drawio » ou « natif » ; `theme` : « adaptatif » ou « clair »."""
     l, h = scene.largeur, scene.hauteur
     ecrivain = _Ecrivain(texte == 'natif', theme == 'adaptatif')
     ecrivain.elements([scene.racine])
@@ -282,5 +282,9 @@ def ecrire_svg(scene, chemin: str, texte: str = 'drawio', theme: str = 'adaptati
         f'<defs>{"".join(ecrivain.degrades.values())}</defs>' if ecrivain.degrades else '<defs/>',
         f'<rect{_attrs(fill=fond)} width="100%" height="100%" x="0" y="0"{fond_page}/>',
         *ecrivain.sortie, '</svg>\n']
+    return ''.join(sortie)
+
+
+def ecrire_svg(scene, chemin: str, texte: str = 'drawio', theme: str = 'adaptatif') -> None:
     with open(chemin, 'w', encoding='utf-8', newline='\n') as f:
-        f.write(''.join(sortie))
+        f.write(texte_svg(scene, texte, theme))

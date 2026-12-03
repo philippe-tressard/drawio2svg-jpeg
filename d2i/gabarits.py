@@ -28,6 +28,7 @@ IMBRICATION_MAX = 8             # chemins dans un chemin, gabarits inclus dans u
 INCLUSIONS_MAX = 256            # gabarits inclus (include-shape) suivis pendant un dessin
 TAILLE_MAX_FICHIER = 16 * 1024 * 1024       # fichier « img/… » de la bibliothèque
 DOSSIER_PAR_DEFAUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'bibliotheque')
+VARIABLE_DOSSIER = 'DRAWIO2IMG_BIBLIOTHEQUE'    # désigne la bibliothèque quand le projet n'est pas installé depuis son clone
 
 # Ce que draw.io demande au navigateur (mxUtils.isValidColor) est approché ici : notation
 # hexadécimale ou fonction rgb/hsl. Toute autre valeur est lue comme une clé du style.
@@ -411,7 +412,8 @@ class Bibliotheque:
             racine = self._lot.arbre(fichier)
         except FileNotFoundError:
             return self.signaler(f'bibliothèque de formes absente ({self._lot.chemin}) : la télécharger avec '
-                                 '« python outils/telecharger_bibliotheque.py »')
+                                 '« python outils/telecharger_bibliotheque.py » depuis le clone du projet, '
+                                 f'ou désigner son dossier par --bibliotheque ou par {VARIABLE_DOSSIER}')
         except (OSError, ErreurLot) as e:
             return self.signaler(f'gabarits « {fichier} » illisibles dans {self._lot.chemin} : {e}')
         for nom, forme in formes_nommees(racine) if racine is not None else ():
@@ -441,14 +443,14 @@ _instance = None
 
 
 def bibliotheque() -> Bibliotheque:
-    """Bibliothèque du module, créée au premier appel sur le dossier `bibliotheque/` du projet."""
-    global _instance
+    """Bibliothèque du module, créée au premier appel : le dossier que désigne DRAWIO2IMG_BIBLIOTHEQUE,
+    sinon le dossier `bibliotheque/` du projet."""
     if _instance is None:
-        _instance = Bibliotheque(DOSSIER_PAR_DEFAUT)
+        choisir_dossier(None)
     return _instance
 
 
 def choisir_dossier(chemin: str | None) -> None:
-    """Désigne le dossier de la bibliothèque ; None revient au dossier `bibliotheque/` du projet."""
+    """Désigne le dossier de la bibliothèque, pour tout le processus ; None revient au dossier par défaut."""
     global _instance
-    _instance = Bibliotheque(DOSSIER_PAR_DEFAUT if chemin is None else chemin)
+    _instance = Bibliotheque(chemin or os.environ.get(VARIABLE_DOSSIER) or DOSSIER_PAR_DEFAUT)

@@ -2,7 +2,11 @@
 # SPDX-FileCopyrightText: 2006-2015 JGraph Ltd, Gaudenz Alder (mxGraph)
 # SPDX-FileCopyrightText: 2006-2026 JGraph Holdings Ltd, draw.io AG (draw.io)
 # SPDX-License-Identifier: MIT AND Apache-2.0
-"""Lecture d'un fichier .drawio : cellules, styles, variables et géométrie absolue."""
+"""Lecture d'un fichier draw.io : cellules, styles, variables et géométrie absolue.
+
+Le diagramme se lit dans un .drawio (ou .xml), compressé ou non, et dans les exports « modifiables »
+de draw.io qui en embarquent une copie : .drawio.svg et .drawio.png.
+"""
 from __future__ import annotations
 
 import base64
@@ -16,6 +20,10 @@ from dataclasses import dataclass, field
 from .styles import Style, analyser, borner, couleur_sure
 
 TAILLE_MAX_XML = 256 * 1024 * 1024   # garde-fou contre une bombe de décompression
+SIGNATURE_PNG = b'\x89PNG\r\n\x1a\n'
+CLES_PNG = (b'mxfile', b'mxGraphModel')     # blocs de texte où draw.io range le diagramme
+SANS_DIAGRAMME = ('sans diagramme draw.io embarqué : l\'exporter avec « Inclure une copie de mon diagramme », '
+                  'ou fournir le .drawio')
 # Motif de draw.io (Graph.placeholderPattern).
 MOTIF_VARIABLE = re.compile(r'%(date\{.*\}|[^%^{^}^ ^"^\'^=^;]+)%')
 
@@ -183,16 +191,81 @@ def _cellule(noeud) -> Cellule | None:
         est_objet=objet, visible=mx.get('visible') != '0', replie=mx.get('collapsed') == '1')
 
 
+def _degonfler(donnees: bytes, bits: int) -> bytes:
+    """Décompression bornée ; `bits` : -15 pour un deflate brut, 15 pour un flux zlib."""
+    moteur = zlib.decompressobj(bits)
+    clair = moteur.decompress(donnees, TAILLE_MAX_XML)
+    if moteur.unconsumed_tail:
+        raise ErreurLecture('diagramme décompressé trop volumineux')
+    return clair
+
+
 def _decompresser(texte: str):
     """Diagramme compressé : base64 → deflate brut → encodage d'URL."""
     try:
-        moteur = zlib.decompressobj(-15)
-        donnees = moteur.decompress(base64.b64decode(texte), TAILLE_MAX_XML)
-        if moteur.unconsumed_tail:
-            raise ErreurLecture('diagramme décompressé trop volumineux')
-        return ET.fromstring(urllib.parse.unquote(donnees.decode('utf-8')))
+        return ET.fromstring(urllib.parse.unquote(_degonfler(base64.b64decode(texte), -15).decode('utf-8')))
     except (ValueError, zlib.error, ET.ParseError) as e:
         raise ErreurLecture(f'diagramme compressé illisible : {e}') from e
+
+
+def _diagramme_du_png(octets: bytes) -> bytes | None:
+    """XML du diagramme qu'un PNG de draw.io transporte (port d'Editor.extractGraphModelFromPng)."""
+    pos = len(SIGNATURE_PNG)
+    while pos + 8 <= len(octets):
+        longueur, nature = int.from_bytes(octets[pos:pos + 4], 'big'), octets[pos + 4:pos + 8]
+        if nature == b'IDAT':           # les blocs de texte précèdent toujours l'image
+            return None
+        cle, _, valeur = octets[pos + 8:pos + 8 + longueur].partition(b'\0')
+        if nature in (b'tEXt', b'zTXt') and cle in CLES_PNG:
+            if nature == b'zTXt':       # un octet de méthode, puis un flux zlib — deflate brut chez d'anciens exports
+                try:
+                    valeur = _degonfler(valeur[1:], 15)
+                except zlib.error:
+                    valeur = _degonfler(valeur[1:], -15)
+                valeur = valeur.replace(b'+', b' ')
+            return urllib.parse.unquote_to_bytes(valeur) if valeur.startswith(b'%') else valeur
+        pos += 12 + longueur
+    return None
+
+
+def _contenu(source) -> tuple:
+    """(octets, nom) d'une source : le chemin d'un fichier, ou son contenu."""
+    if isinstance(source, (bytes, bytearray)):
+        return bytes(source), 'diagramme'
+    chemin = os.fspath(source)
+    if os.path.isdir(chemin):
+        raise ErreurLecture(f'{chemin} : c\'est un dossier, pas un fichier')
+    try:
+        with open(chemin, 'rb') as f:
+            return f.read(TAILLE_MAX_XML + 1), chemin
+    except FileNotFoundError:
+        raise ErreurLecture(f'{chemin} : fichier introuvable') from None
+    except OSError as e:
+        raise ErreurLecture(f'{chemin} : lecture impossible ({e.strerror or e})') from e
+
+
+def _racine(octets: bytes, nom: str):
+    """Racine XML du diagramme, quel que soit son emballage."""
+    if len(octets) > TAILLE_MAX_XML:
+        raise ErreurLecture(f'{nom} : fichier de plus de {TAILLE_MAX_XML // 2 ** 20} Mo')
+    if not octets.strip():
+        raise ErreurLecture(f'{nom} : fichier vide')
+    try:
+        if octets.startswith(SIGNATURE_PNG):
+            octets = _diagramme_du_png(octets)
+            if octets is None:
+                raise ErreurLecture(f'{nom} : image PNG {SANS_DIAGRAMME}')
+        racine = ET.fromstring(octets)
+        if racine.tag.rpartition('}')[2] == 'svg':      # le diagramme est dans l'attribut « content »
+            if not racine.get('content'):
+                raise ErreurLecture(f'{nom} : image SVG {SANS_DIAGRAMME}')
+            racine = ET.fromstring(racine.get('content'))
+    except ET.ParseError as e:
+        raise ErreurLecture(f'{nom} : ce n\'est pas un fichier draw.io (XML illisible, ligne {e.position[0]}, '
+                            f'colonne {e.position[1]})') from None
+    except (ValueError, zlib.error) as e:
+        raise ErreurLecture(f'{nom} : diagramme embarqué illisible ({e})') from None
+    return racine
 
 
 def _pages(racine) -> list:
@@ -208,17 +281,23 @@ def _pages(racine) -> list:
     return pages
 
 
-def _lire(chemin: str) -> list:
+def _lire(source, nom: str | None = None) -> tuple:
+    """(pages, nom du fichier) d'une source : un chemin, ou le contenu d'un fichier."""
+    octets, chemin = _contenu(source)
     try:
-        racine = ET.parse(chemin).getroot()
-    except (OSError, ET.ParseError) as e:
-        raise ErreurLecture(f'{chemin} : {e}') from e
-    return _pages(racine)
+        pages = _pages(_racine(octets, nom or chemin))
+    except ErreurLecture as e:
+        if str(e).startswith(nom or chemin):
+            raise
+        raise ErreurLecture(f'{nom or chemin} : {e}') from None
+    if not pages:
+        raise ErreurLecture(f'{nom or chemin} : aucun diagramme draw.io dans ce fichier')
+    return pages, nom or chemin
 
 
 def _construire(pages: list, page: int, chemin: str) -> Diagramme:
     if not 0 <= page < len(pages):
-        raise ErreurLecture(f'{chemin} : page {page} absente ({len(pages)} page(s))')
+        raise ErreurLecture(f'{chemin} : page {page + 1} absente, le fichier en compte {len(pages)}')
     nom, modele = pages[page]
     conteneur = modele.find('root')
     if conteneur is None:
@@ -258,12 +337,20 @@ def _construire(pages: list, page: int, chemin: str) -> Diagramme:
     return diagramme
 
 
-def charger(chemin: str, page: int = 0) -> Diagramme:
-    """Lit la page demandée d'un fichier .drawio (compressé ou non)."""
-    return _construire(_lire(chemin), page, chemin)
+def charger(source, page: int = 0, nom: str | None = None) -> Diagramme:
+    """Lit une page (rang à partir de 0) d'un fichier draw.io ; `source` : son chemin, ou son contenu en octets.
+
+    `nom` remplace le nom du fichier dans les messages et dans la variable %filename%."""
+    return _charger(source, nom, page)
 
 
-def charger_tout(chemin: str) -> list:
+def charger_tout(source, nom: str | None = None) -> list:
     """Lit toutes les pages du fichier."""
-    pages = _lire(chemin)
-    return [_construire(pages, rang, chemin) for rang in range(len(pages))]
+    return _charger(source, nom)
+
+
+def _charger(source, nom, page: int | None = None):
+    pages, chemin = _lire(source, nom)
+    if page is None:
+        return [_construire(pages, rang, chemin) for rang in range(len(pages))]
+    return _construire(pages, page, chemin)

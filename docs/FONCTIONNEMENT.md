@@ -15,7 +15,9 @@ le même dessin par construction.
 
 ## 1. Lecture — `d2i/modele.py`, `d2i/styles.py`
 
-- Le fichier est lu en XML ; une page compressée (base64 + deflate + encodage URL) est décodée.
+- Le fichier est lu en XML ; une page compressée (base64 + deflate + encodage URL) est décodée. Un
+  export « modifiable » de draw.io est ouvert de même : le diagramme d'un `.drawio.svg` est dans son
+  attribut `content`, celui d'un `.drawio.png` dans un bloc de texte du PNG.
 - Chaque `mxCell` devient une cellule : parent, géométrie, style analysé, valeur (libellé), et les
   variables de page (`%page%`, `%pagenumber%`, `%filename%`…).
 - La géométrie relative est rendue absolue ; les cellules que les racines n'atteignent pas (parents
@@ -87,7 +89,21 @@ couleurs, les familles de police, les liens (`http`, `https`, `mailto`, ancres) 
 d'image ; SVG embarqués lus sans entité externe, avec plafonds de taille, d'éléments et de
 segments ; image JPEG plafonnée à 65 535 pixels de côté et 400 millions de pixels.
 
-## 8. Vérifier une conversion
+## 8. Enchaînement et filet de sécurité — `d2i/conversion.py`
+
+`conversion.py` enchaîne lecture, composition et écriture ; `drawio2img.py` (la commande) et
+`import d2i` (la bibliothèque) passent tous deux par lui. Il porte aussi ce qui évite qu'un défaut
+du programme coûte toute une conversion :
+
+- une cellule que le programme ne sait pas dessiner est sautée, les autres sont dessinées, et la
+  conversion le dit (« erreur » de la page, code de retour 2) ;
+- un écrivain en défaut ne prive pas de l'autre sortie ;
+- la commande ne montre jamais de trace d'exécution : un message d'une ligne et un code de retour.
+
+Les tests et l'intégration continue posent `DRAWIO2IMG_STRICT=1` : ces défauts y remontent au lieu
+d'être rapportés, pour qu'aucun ne passe pour un simple avertissement.
+
+## 9. Vérifier une conversion
 
 - `comparer.py` — compare à des exports faits par draw.io (voir le README).
 - `tests/` — les règles portées sont confrontées à des transcriptions de leurs sources, des

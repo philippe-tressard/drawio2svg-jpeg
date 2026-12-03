@@ -264,10 +264,10 @@ def rendre(scene, mesureur, echelle: float = 1.0, pixels_bande: int = PIXELS_BAN
     largeur, hauteur = max(1, round(scene.largeur * echelle)), max(1, round(scene.hauteur * echelle))
     if max(largeur, hauteur) > COTE_MAX:
         raise ValueError(f'image de {largeur} × {hauteur} pixels : un JPEG ne dépasse pas {COTE_MAX} pixels de côté, '
-                         'réduire --echelle')
+                         'réduire l\'échelle')
     if largeur * hauteur > PIXELS_MAX:
         raise ValueError(f'image de {largeur} × {hauteur} pixels : plus de {PIXELS_MAX // 10 ** 6} millions de pixels, '
-                         'réduire --echelle')
+                         'réduire l\'échelle')
     k = largeur * s / scene.largeur
 
     def bande(y0: int, y1: int):
@@ -287,8 +287,13 @@ def rendre(scene, mesureur, echelle: float = 1.0, pixels_bande: int = PIXELS_BAN
             image.paste(bande(y0, min(hauteur, bas + marge)).crop((0, haut - y0, largeur, bas - y0)), (0, haut))
         return image
     except MemoryError:
-        raise ValueError(f'mémoire insuffisante pour une image de {largeur} × {hauteur} pixels : réduire --echelle') from None
+        raise ValueError(f'mémoire insuffisante pour une image de {largeur} × {hauteur} pixels : réduire l\'échelle') from None
+
+
+def encoder_jpeg(image, cible, qualite: int = 92) -> None:
+    """Écrit l'image en JPEG dans `cible` : un chemin, ou un fichier binaire ouvert."""
+    image.save(cible, 'JPEG', quality=qualite, subsampling=CHROMA_4_2_0, optimize=True)
 
 
 def ecrire_jpeg(scene, chemin: str, mesureur, echelle: float = 1.0, qualite: int = 92) -> None:
-    rendre(scene, mesureur, echelle).save(chemin, 'JPEG', quality=qualite, subsampling=CHROMA_4_2_0, optimize=True)
+    encoder_jpeg(rendre(scene, mesureur, echelle), chemin, qualite)

@@ -29,13 +29,16 @@ BIBLIOTHEQUE = RACINE / 'bibliotheque'
 LOT = BIBLIOTHEQUE / 'stencils.min.js'
 CONVERTISSEUR = RACINE / 'drawio2img.py'
 EXIGER_BIBLIOTHEQUE = 'EXIGER_BIBLIOTHEQUE'     # variable d'environnement posée par la CI
-# Le convertisseur lancé à part écrit en UTF-8 : sous Windows, sa sortie redirigée suivrait sinon la
-# page de code du poste, et ses messages accentués seraient relus de travers.
-ENVIRONNEMENT = {**os.environ, 'PYTHONIOENCODING': 'utf-8'}
 
 sys.dont_write_bytecode = True          # aucun __pycache__ laissé dans le dépôt, même sans « -B »
 if str(RACINE) not in sys.path:
     sys.path.insert(0, str(RACINE))
+
+from d2i.composition import VARIABLE_STRICTE     # noqa: E402 — après la mise en place du chemin d'import
+
+# Sous les tests, un défaut du programme remonte au lieu d'être rattrapé par son filet de sécurité :
+# un test ne doit pas réussir sur une page à laquelle il manque une cellule.
+os.environ.setdefault(VARIABLE_STRICTE, '1')
 
 
 class Bilan:
@@ -78,14 +81,25 @@ def proches(a, b, tolerance: float) -> bool:
         (x == y) if isinstance(x, str) else abs(x - y) <= tolerance for x, y in zip(a, b))
 
 
-def lancer_convertisseur(*arguments: str, delai: float = 300) -> subprocess.CompletedProcess:
-    """Lance drawio2img.py comme le ferait un utilisateur, dans un processus à part.
+def lancer_python(*arguments: str, dossier=None, strict: bool = True,
+                  delai: float = 300) -> subprocess.CompletedProcess:
+    """Lance Python dans un processus à part, le projet sur son chemin d'import.
 
-    `delai` ne mesure pas une performance : il borne l'attente, pour qu'un blocage soit un échec
-    (subprocess.TimeoutExpired) et non une suite de tests qui ne rend jamais la main.
+    La sortie est écrite et relue en UTF-8 : sous Windows, redirigée, elle suivrait sinon la page de
+    code du poste. `strict=False` retire le mode strict, pour éprouver le filet de sécurité tel
+    qu'un utilisateur le rencontre. `delai` ne mesure pas une performance : il borne l'attente, pour
+    qu'un blocage soit un échec (subprocess.TimeoutExpired) et non une suite qui ne rend jamais la main.
     """
-    return subprocess.run([sys.executable, '-B', str(CONVERTISSEUR), *arguments], env=ENVIRONNEMENT,
+    environnement = {**os.environ, 'PYTHONIOENCODING': 'utf-8', 'PYTHONPATH': str(RACINE)}
+    if not strict:
+        environnement.pop(VARIABLE_STRICTE, None)
+    return subprocess.run([sys.executable, '-B', *arguments], cwd=dossier, env=environnement,
                           capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=delai)
+
+
+def lancer_convertisseur(*arguments: str, **reglages) -> subprocess.CompletedProcess:
+    """Lance drawio2img.py comme le ferait un utilisateur (réglages : ceux de lancer_python)."""
+    return lancer_python(str(CONVERTISSEUR), *arguments, **reglages)
 
 
 def racine_svg(chemin) -> ET.Element:

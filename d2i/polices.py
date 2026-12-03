@@ -16,7 +16,10 @@ from .scene import Police
 
 DOSSIERS = ['/System/Library/Fonts/Supplemental', '/System/Library/Fonts', '/Library/Fonts',
             os.path.expanduser('~/Library/Fonts'), '/usr/share/fonts', '/usr/local/share/fonts',
-            os.path.expanduser('~/.fonts'), r'C:\Windows\Fonts']
+            os.path.expanduser('~/.fonts'), os.path.expanduser('~/.local/share/fonts'),
+            os.path.join(os.environ.get('WINDIR', r'C:\Windows'), 'Fonts')]
+if os.environ.get('LOCALAPPDATA'):      # polices installées pour l'utilisateur seul, sous Windows
+    DOSSIERS.append(os.path.join(os.environ['LOCALAPPDATA'], 'Microsoft', 'Windows', 'Fonts'))
 
 # Candidats par famille générique et par (gras, italique), du plus fidèle au moins fidèle.
 GENERIQUES = {

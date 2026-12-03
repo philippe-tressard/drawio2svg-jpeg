@@ -71,7 +71,7 @@ drawio2img FICHIER.drawio -o DOSSIER
 | Option | Effet |
 |---|---|
 | `-o DOSSIER` | dossier de sortie (défaut : `sortie`) |
-| `--page N` | page à convertir, à partir de 0 (défaut : la première) |
+| `--page N` | numéro de la page à convertir, à partir de 1 (défaut : 1) |
 | `--toutes-les-pages` | convertit chaque page, dans des fichiers suffixés `-1`, `-2`… |
 | `--formats svg,jpg` | formats à produire (défaut : les deux) |
 | `--texte drawio\|natif` | libellés du SVG : comme draw.io (HTML embarqué, défaut) ou en `<text>`, lisible par tous les lecteurs de SVG |
@@ -81,14 +81,19 @@ drawio2img FICHIER.drawio -o DOSSIER
 | `--bibliotheque DOSSIER` | autre copie locale de la bibliothèque de formes |
 | `--version` | version du programme |
 
-Les fichiers compressés de draw.io (pages encodées) sont lus comme les autres.
+**Ce qui entre.** Un fichier `.drawio` ou `.xml`, compressé ou non, et les exports « modifiables »
+de draw.io qui embarquent le diagramme : `.drawio.svg` et `.drawio.png`. Le fichier d'entrée n'est
+jamais modifié ni écrasé.
 
 **Ce qui sort.** `NOM.svg`, `NOM.jpg`, et `NOM.rapport.json` : dimensions de chaque page, fichiers
 écrits, polices substituées et **avertissements** — tout ce que le programme n'a pas pu rendre
 comme draw.io y figure, et s'affiche aussi à l'écran.
 
-**Codes de retour.** `0` réussite ; `1` entrée illisible ; `2` une sortie demandée n'a pas pu être
-produite (par exemple le JPEG sans Pillow, ou une image de plus de 400 millions de pixels).
+**Codes de retour.** `0` réussite ; `1` entrée illisible (fichier absent, pas un diagramme draw.io,
+page inexistante) ; `2` option refusée, ou sortie demandée impossible ou incomplète (dossier de
+sortie refusé, image de plus de 400 millions de pixels, cellule que le programme n'a pas su
+dessiner) ; `3` erreur interne du programme. Dans tous les cas le message tient en une ligne et dit
+quoi faire ; ce qui a pu être écrit l'est.
 
 ### Comparer à un export de draw.io
 
@@ -102,6 +107,59 @@ python comparer.py --svg sortie/F.svg --svg-ref F.drawio.svg --jpg sortie/F.jpg 
 Il rend `0` (conforme), `1` (écarts) ou `2` (INCONNU : une comparaison n'a pas pu s'exécuter). Un
 contrôle qui ne peut pas s'exécuter n'y vaut jamais « conforme ».
 
+## Utiliser comme bibliothèque
+
+Le même convertisseur s'appelle depuis un programme Python, sans passer par la ligne de commande :
+
+```python
+import d2i
+
+page = d2i.lire('schema.drawio')                 # la première page ; d2i.lire_tout(…) les rend toutes
+svg = page.svg()                                 # le SVG, en texte
+image = page.image(echelle=2)                    # une image Pillow : à enregistrer dans le format voulu
+image.save('schema.png')
+octets = page.jpeg(qualite=90)                   # le JPEG, en octets
+for avertissement in page.avertissements:        # ce qui n'est pas rendu comme draw.io
+    print(avertissement)
+
+resultat = d2i.convertir('schema.drawio', 'sortie', toutes_les_pages=True)    # écrit les fichiers, comme la commande
+if not resultat.complet:
+    print([erreur for p in resultat.pages for erreur in p.erreurs])
+```
+
+- `d2i.lire(source, page=1)` et `d2i.lire_tout(source)` acceptent un chemin, ou le **contenu** du
+  fichier en octets (`nom='schema.drawio'` le nomme alors dans les messages). La scène d'une page se
+  calcule une fois ; `svg()`, `image()` et `jpeg()` en sont des écritures.
+- **Rien ne s'affiche, rien n'arrête votre programme.** Une entrée illisible lève
+  `d2i.ErreurLecture`, une sortie impossible `d2i.ErreurSortie`, un réglage refusé `ValueError` :
+
+```python
+import d2i
+
+try:
+    d2i.lire('absent.drawio')
+except d2i.ErreurLecture as erreur:
+    print(erreur)                                # absent.drawio : fichier introuvable
+```
+
+- `d2i.convertir(…)` renvoie ce qu'il a écrit (`pages[i].fichiers`), les `avertissements` et les
+  `erreurs` de chaque page ; `resultat.complet` dit si tout ce qui était demandé a été produit.
+- **Un processus, une conversion à la fois** : les appels passent l'un après l'autre (un verrou les
+  met en file). Pour convertir en parallèle, lancer plusieurs processus.
+- La bibliothèque de formes se cherche dans `bibliotheque/`, à côté du code. Si le paquet est
+  installé ailleurs que depuis son clone, la désigner par `bibliotheque='…'`, ou par la variable
+  d'environnement `DRAWIO2IMG_BIBLIOTHEQUE`.
+
+## En cas de souci
+
+| Ce que vous voyez | Ce qu'il faut faire |
+|---|---|
+| `drawio2img : commande introuvable` | activer l'environnement (`source .venv/bin/activate`), ou lancer `python drawio2img.py …` depuis le dossier du projet |
+| une icône remplacée par un rectangle, avec « bibliothèque de formes absente » | `python outils/telecharger_bibliotheque.py` |
+| une icône remplacée par un rectangle, bibliothèque présente | forme que draw.io dessine en JavaScript, non portée : voir [docs/LIMITES.md](docs/LIMITES.md) |
+| un texte coupé autrement que dans draw.io | la police demandée manque sur la machine : le rapport (`NOM.rapport.json`, clé `polices`) dit laquelle l'a remplacée |
+| `ERREUR interne` | un défaut du programme : ouvrir un ticket sur le dépôt avec la commande lancée et, si possible, le fichier |
+
 ## Comment ça marche
 
 1. **Lecture** — le fichier est décodé (XML, pages compressées), les cellules, leurs styles et leur
@@ -114,6 +172,9 @@ contrôle qui ne peut pas s'exécuter n'y vaut jamais « conforme ».
    seule fois.
 4. **Deux écrivains** — l'un écrit le SVG (bibliothèque standard seule), l'autre peint le JPEG avec
    Pillow, suréchantillonné trois fois puis réduit, par bandes pour les grandes images.
+
+La ligne de commande (`drawio2img.py`) n'est qu'un habillage de `d2i.conversion`, que la
+bibliothèque expose.
 
 Le détail, module par module : [docs/FONCTIONNEMENT.md](docs/FONCTIONNEMENT.md).
 

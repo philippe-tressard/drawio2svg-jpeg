@@ -39,5 +39,9 @@ Bonnes pratiques valables pour tous les projets : `~/.claude/standards/` (routag
    ajoute son cas à `tests/` avant d'être livré.
 6. **Ce qui n'est pas rendu se dit** : un avertissement dans le journal de la conversion et une
    ligne dans `docs/LIMITES.md`. Une limite levée s'y retire dans le même commit.
-7. **Commits** : auteur à l'adresse *noreply* de GitHub, posée dans la configuration locale du
+7. **La commande n'est qu'un habillage** : toute conversion passe par `d2i/conversion.py`, que
+   `import d2i` expose (`lire`, `lire_tout`, `convertir`). Rien dans `d2i/` n'affiche ni n'arrête le
+   processus ; un défaut du programme se rapporte (`erreurs`), et remonte sous `DRAWIO2IMG_STRICT=1`,
+   que les tests posent. L'exemple du README est exécuté par `tests/test_conversion.py`.
+8. **Commits** : auteur à l'adresse *noreply* de GitHub, posée dans la configuration locale du
    clone ; hooks armés par `git config core.hooksPath .githooks && git config pull.ff only`.
