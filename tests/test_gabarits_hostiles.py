@@ -13,6 +13,7 @@ import builtins
 import os
 import struct
 import time
+import unittest
 
 from commun import BIBLIOTHEQUE, LOT, CasDeTest
 from gabarits_hostiles import NOM, Serie, blob, encoder
@@ -114,9 +115,13 @@ def chemins_de_fichier_hostiles(h) -> None:
     secret = os.path.join(h.travail, 'secret.txt')
     with open(secret, 'wb') as f:
         f.write(b'secret')
-    os.symlink(secret, os.path.join(racine, 'img', 'lien_fichier.svg'))
-    os.symlink(h.travail, os.path.join(racine, 'img', 'lien_dossier'))
-    os.symlink(os.path.join(racine, 'img', 'lib', 'bon.svg'), os.path.join(racine, 'img', 'lien_interne.svg'))
+    liens = {'lien_fichier.svg': secret, 'lien_dossier': h.travail,
+             'lien_interne.svg': os.path.join(racine, 'img', 'lib', 'bon.svg')}
+    for nom, cible in liens.items():
+        try:
+            os.symlink(cible, os.path.join(racine, 'img', nom))
+        except OSError as e:        # Windows refuse de créer un lien sans droit particulier
+            raise unittest.SkipTest(f'liens symboliques refusés sur ce poste : {e}') from e
     b = gabarits.Bibliotheque(racine)
     h.verifier('fichier légitime lu', b.fichier('img/lib/bon.svg') == b'<svg xmlns="http://www.w3.org/2000/svg"/>')
     h.verifier('lien symbolique qui reste dans le dossier : lu', b.fichier('img/lien_interne.svg') is not None)
