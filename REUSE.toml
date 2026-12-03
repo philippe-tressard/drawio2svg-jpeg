@@ -7,7 +7,8 @@ version = 1
 
 # Documentation et consignes : écrites pour ce projet.
 [[annotations]]
-path = ["README.md", "CHANGELOG.md", "MENTIONS-TIERCES.md", "CLAUDE.md", "docs/**"]
+path = ["README.md", "CHANGELOG.md", "MENTIONS-TIERCES.md", "CLAUDE.md", "CONTRIBUTING.md", "SECURITY.md",
+        ".github/pull_request_template.md", "docs/**"]
 SPDX-FileCopyrightText = "2026 Philippe TRESSARD"
 SPDX-License-Identifier = "MIT"
 

@@ -32,7 +32,9 @@ Bonnes pratiques valables pour tous les projets : `~/.claude/standards/` (routag
 4. **Jamais dans le dépôt** : la bibliothèque de formes de draw.io (`bibliotheque/`, non
    redistribuée), un diagramme réel ou un export de référence (ils portent des noms, des chemins
    de poste, une architecture), une sortie de conversion. Le `.gitignore` est en liste blanche
-   pour cela ; les exemples de `exemples/` sont dessinés pour le projet.
+   pour cela ; les exemples de `exemples/` sont dessinés pour le projet. Seule sortie admise :
+   l'aperçu du README, `docs/images/apercu.jpg` — `exemples/apercu.drawio` converti avec
+   `--echelle 2`, à régénérer quand son rendu change.
 5. **Un fichier `.drawio` est une donnée hostile** : toute valeur qui en sort vers le SVG passe
    par une liste blanche (`styles.couleur_sure`, `styles.famille_sure`, `texte.css_sur`,
    `texte.lien_sur`), tout nombre par `styles.borner`. Un nouveau champ repris dans la sortie

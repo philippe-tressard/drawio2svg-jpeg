@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+# SPDX-License-Identifier: MIT
+name: Schéma mal converti
+description: Une forme, une arête ou un libellé ne sort pas comme dans draw.io
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ⚠️ **Ne joignez jamais un schéma confidentiel** : réduisez-le à la forme en cause, ou redessinez-la dans un fichier vide.
+        Ce qui n'est pas rendu à l'identique est déjà listé dans `docs/LIMITES.md`.
+  - type: textarea
+    id: constat
+    attributes:
+      label: Ce qui sort, et ce qui était attendu
+      description: Une capture de la sortie et de l'export de draw.io côte à côte aide beaucoup.
+    validations:
+      required: true
+  - type: textarea
+    id: schema
+    attributes:
+      label: Schéma minimal
+      description: Le fichier `.drawio` réduit à ce qui reproduit l'écart (glissé ici, ou son XML collé).
+      render: xml
+    validations:
+      required: true
+  - type: input
+    id: commande
+    attributes:
+      label: Commande lancée
+      placeholder: drawio2img schema.drawio -o sortie
+    validations:
+      required: true
+  - type: textarea
+    id: rapport
+    attributes:
+      label: Contenu du fichier .rapport.json
+      description: Il liste les avertissements et les polices réellement employées.
+      render: json
+  - type: input
+    id: environnement
+    attributes:
+      label: Version, système, Python
+      description: Le résultat de `drawio2img --version`, votre système et votre version de Python.
+      placeholder: drawio2img 1.0.0 — Windows 11 — Python 3.12
+    validations:
+      required: true

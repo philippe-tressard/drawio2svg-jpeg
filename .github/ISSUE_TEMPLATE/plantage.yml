@@ -1,0 +1,37 @@
+# SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+# SPDX-License-Identifier: MIT
+name: Erreur ou plantage
+description: La commande s'arrête sur une erreur, ou ne rend pas la main
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ⚠️ **Ne joignez jamais un schéma confidentiel.** Une faille de sécurité ne se signale pas ici : voir `SECURITY.md`.
+  - type: input
+    id: commande
+    attributes:
+      label: Commande lancée
+      placeholder: drawio2img schema.drawio -o sortie
+    validations:
+      required: true
+  - type: textarea
+    id: message
+    attributes:
+      label: Message affiché et code de retour
+      description: Le texte complet, tel qu'il s'affiche.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: schema
+    attributes:
+      label: Fichier qui déclenche l'erreur
+      description: Réduit autant que possible ; à défaut, d'où vient le fichier (draw.io de bureau, en ligne, export .drawio.svg…).
+  - type: input
+    id: environnement
+    attributes:
+      label: Version, système, Python
+      placeholder: drawio2img 1.0.0 — Windows 11 — Python 3.12
+    validations:
+      required: true

@@ -10,7 +10,7 @@ contraire.
 |---|---|
 | **Comparé à un export de draw.io** | un schéma d'architecture réel de 90 cellules (export de draw.io 28.0.4) : dimensions, style de page, ordre d'empilement, 89 cellules identiques, 1 non comparable ; JPEG conforme aux seuils de `comparer.py` |
 | **Comparé à une transcription des sources** | périmètres, routeurs, marqueurs, formes, formes d'arête, sauts de ligne, interprète de gabarits (les 9 236 formes de la bibliothèque) : voir `tests/` |
-| **Les deux sorties comparées entre elles** | les fichiers de `exemples/` : le SVG affiché par un navigateur et le JPEG concordent ; cela prouve l'accord des deux écrivains, pas la fidélité à draw.io |
+| **Les deux sorties comparées entre elles** | les quatre galeries de `exemples/` (arêtes, effets, formes d'arête, libellés) : le SVG affiché par un navigateur et le JPEG concordent ; cela prouve l'accord des deux écrivains, pas la fidélité à draw.io |
 | **Non vérifié** | tout ce qui suit sous « Non rendu » et « Approché », le thème sombre du SVG, les versions de draw.io autres que 32.8.0 (sources lues) et 28.0.4 (export de référence) |
 
 ## Non rendu

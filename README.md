@@ -1,4 +1,27 @@
-# drawio2svg-jpeg
+<h1 align="center">drawio2svg-jpeg</h1>
+
+<p align="center">
+  <em>Convertit un fichier draw.io en SVG et en JPEG, entièrement sur votre machine.</em>
+</p>
+
+<p align="center">
+  <a href="https://github.com/philippe-tressard/drawio2svg-jpeg/actions/workflows/ci.yml"><img src="https://github.com/philippe-tressard/drawio2svg-jpeg/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
+  <a href="#licences"><img src="https://img.shields.io/badge/licence-MIT%20%7C%20Apache--2.0-blue.svg" alt="Licence MIT ; ports de mxGraph et de draw.io sous Apache 2.0" /></a>
+  <a href="https://github.com/philippe-tressard/drawio2svg-jpeg/actions/workflows/ci.yml"><img src="https://img.shields.io/badge/REUSE-conforme-brightgreen.svg" alt="Conforme à REUSE : chaque fichier déclare son auteur et sa licence, l'intégration continue le vérifie" /></a>
+  <img src="https://img.shields.io/badge/python-3.10+-3776ab.svg" alt="Python 3.10 ou plus récent" />
+  <img src="https://img.shields.io/badge/plateformes-Linux%20%7C%20macOS%20%7C%20Windows-lightgrey.svg" alt="Linux, macOS, Windows" />
+  <img src="https://img.shields.io/badge/conversion-hors%20ligne-success.svg" alt="Aucune connexion réseau pendant une conversion" />
+</p>
+
+<p align="center">
+  <img src="docs/images/apercu.jpg" width="760" alt="drawio2img lit schéma.drawio et écrit schéma.svg, schéma.jpg et rapport.json sur votre machine, avec les polices du poste et une bibliothèque de formes locale, sans aucune connexion à Internet" />
+</p>
+
+<p align="center">
+  <sub>Ce schéma est <a href="exemples/apercu.drawio">exemples/apercu.drawio</a>, converti par le programme lui-même.</sub>
+</p>
+
+---
 
 Convertit un fichier **draw.io** (`.drawio`) en **SVG** et en **JPEG**, entièrement sur votre
 machine : ni service en ligne, ni navigateur, ni draw.io installé. Une conversion n'ouvre aucune
@@ -28,6 +51,8 @@ git clone https://github.com/philippe-tressard/drawio2svg-jpeg.git
 cd drawio2svg-jpeg
 ```
 
+Créez ensuite un environnement Python propre au projet, et activez-le. Sous **macOS et Linux** :
+
 ```bash
 python3 -m venv .venv
 ```
@@ -36,7 +61,20 @@ python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-Sous Windows, la dernière commande est `.venv\Scripts\activate`.
+Sous **Windows**, dans l'invite de commandes (`cmd`) :
+
+```bat
+py -m venv .venv
+```
+
+```bat
+.venv\Scripts\activate
+```
+
+Si `py` est absent, `python -m venv .venv` fait la même chose. PowerShell peut refuser le script
+d'activation (politique d'exécution) : passez alors par l'invite de commandes.
+
+Puis, sur tous les systèmes :
 
 ```bash
 python -m pip install -e .
@@ -195,6 +233,12 @@ python -m unittest discover -s tests
 
 Les mêmes contrôles tournent en intégration continue, avec la conformité des licences (`reuse lint`) :
 `sh outils/controles.sh`.
+
+## Contribuer
+
+Un schéma mal converti, une idée, une correction : [CONTRIBUTING.md](CONTRIBUTING.md) dit comment
+les signaler ou les proposer. Une faille de sécurité se signale en privé : [SECURITY.md](SECURITY.md).
+L'historique des versions est dans [CHANGELOG.md](CHANGELOG.md).
 
 ## Licences
 

@@ -66,6 +66,26 @@ jobs:
           drawio2img --version
           drawio2img exemples/effets.drawio -o "$RUNNER_TEMP/sortie"
           test -s "$RUNNER_TEMP/sortie/effets.svg" && test -s "$RUNNER_TEMP/sortie/effets.jpg"
+      # L'installation telle que le README la donne, dans un environnement neuf : ses commandes,
+      # à la lettre, avec le Python que le système propose.
+      - name: Installation selon le README (macOS, Linux)
+        if: runner.os != 'Windows'
+        run: |
+          python3 -m venv .venv
+          source .venv/bin/activate
+          python -m pip install -e .
+          drawio2img exemples/effets.drawio -o "$RUNNER_TEMP/lisezmoi"
+          test -s "$RUNNER_TEMP/lisezmoi/effets.svg" && test -s "$RUNNER_TEMP/lisezmoi/effets.jpg"
+      - name: Installation selon le README (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          py -m venv .venv || exit /b 1
+          call .venv\Scripts\activate || exit /b 1
+          python -m pip install -e . || exit /b 1
+          drawio2img exemples\effets.drawio -o "%RUNNER_TEMP%\lisezmoi" || exit /b 1
+          if not exist "%RUNNER_TEMP%\lisezmoi\effets.svg" exit /b 1
+          if not exist "%RUNNER_TEMP%\lisezmoi\effets.jpg" exit /b 1
       # Le DERNIER pas : un rouge sur main ouvre un ticket, ou commente celui qui est ouvert.
       - name: Alerte d'échec
         if: failure()
