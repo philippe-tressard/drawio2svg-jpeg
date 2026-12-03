@@ -3,3 +3,5 @@
 #
 # Outils de contrôle de la CI, en versions exactes : Dependabot les monte (dependabot.yml).
 reuse==6.3.0
+# Détection d'encodage que reuse exige là où libmagic manque (macOS, Windows).
+charset-normalizer==3.5.3
