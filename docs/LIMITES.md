@@ -1,0 +1,45 @@
+# Limites connues
+
+Ce que le convertisseur ne rend pas comme draw.io, ou n'a pas pu vérifier. Quand une conversion
+rencontre l'un de ces cas, elle l'écrit dans ses avertissements et dans son rapport, sauf mention
+contraire.
+
+## Ce qui a été vérifié, et comment
+
+| Niveau | Ce qui en relève |
+|---|---|
+| **Comparé à un export de draw.io** | un schéma d'architecture réel de 90 cellules (export de draw.io 28.0.4) : dimensions, style de page, ordre d'empilement, 89 cellules identiques, 1 non comparable ; JPEG conforme aux seuils de `comparer.py` |
+| **Comparé à une transcription des sources** | périmètres, routeurs, marqueurs, formes, formes d'arête, sauts de ligne, interprète de gabarits (les 9 236 formes de la bibliothèque) : voir `tests/` |
+| **Les deux sorties comparées entre elles** | les fichiers de `exemples/` : le SVG affiché par un navigateur et le JPEG concordent ; cela prouve l'accord des deux écrivains, pas la fidélité à draw.io |
+| **Non vérifié** | tout ce qui suit sous « Non rendu » et « Approché », le thème sombre du SVG, les versions de draw.io autres que 32.8.0 (sources lues) et 28.0.4 (export de référence) |
+
+## Non rendu
+
+- Rendu « croquis » (`sketch=1`, style comic), formules mathématiques (MathJax : laissées en texte).
+- Ombre portée demandée pour toute la page ; ombres des formes d'arête.
+- Images externes (`http://…`) : jamais chargées. Images `img/lib/…` absentes de `bibliotheque/`.
+- Formes de bibliothèque écrites en JavaScript dans draw.io plutôt qu'en gabarit (une partie d'ArchiMate, de Cisco, de Kubernetes…) : remplacées par un rectangle, sauf celles qui sont portées (flèches `mxgraph.arrows2`, groupe AWS, liens de communication et flux d'information).
+- Style d'arête `sequenceEdgeStyle` ; arêtes attachées à une autre arête ; copies multiples (`multiple=1`) et accroche aux points d'ancrage (`snapToPoint`).
+- Indicateur d'étiquette (`indicatorShape`), effet de verre hors des rectangles.
+
+## Approché
+
+- **Texte** : mis en page avec les polices de la machine, pas avec celles du navigateur de l'auteur ; une police absente est remplacée par une police de mêmes proportions, et la coupure des lignes peut différer.
+- **JPEG** : lissage et compression propres à Pillow ; il ne se compare à celui de draw.io qu'à un pixel près.
+- Périmètres arrondis de certains polygones ; coins étendus des couloirs (`swimlane`) ; limite d'onglet des flèches pleines à coude aigu ; fondu `multiply` des liens de diagramme de Sankey ; déteinte de la forme `wire`.
+- **SVG embarqués comme images** (dans le JPEG seulement ; le SVG produit les garde tels quels) : texte, filtres, masques, motifs et marqueurs ignorés ; opacité de groupe appliquée forme par forme ; dégradé sur un trait rendu en couleur unie ; un contour unique qui se recoupe est rempli en pair-impair.
+
+## Bornes
+
+| Borne | Valeur | Au-delà |
+|---|---|---|
+| Côté d'un JPEG | 65 535 pixels (limite du format) | erreur, code 2 : réduire `--echelle` |
+| Surface d'un JPEG | 400 millions de pixels (1,2 Go de mémoire) | erreur, code 2 |
+| Texte dans le JPEG | 16 384 pixels de haut sur la toile | non dessiné, signalé |
+| Balises HTML imbriquées dans un libellé | 120 | mises à plat |
+| Motif de tirets | 100 000 périodes par tracé | tracé plein |
+| Nombres lus d'un fichier | ±10⁷ | ramenés à la borne |
+| SVG embarqué | 8 Mo, 20 000 formes, 200 000 segments | image non dessinée, signalée |
+
+Le temps de rendu d'un JPEG croît avec la surface et le nombre de formes translucides ou en
+dégradé : un SVG embarqué de 19 000 disques translucides demande une douzaine de secondes.

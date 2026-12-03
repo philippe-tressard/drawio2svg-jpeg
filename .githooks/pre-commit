@@ -1,0 +1,20 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+# SPDX-License-Identifier: MIT
+#
+# Armé une fois par clone : git config core.hooksPath .githooks && git config pull.ff only
+racine=$(git rev-parse --show-toplevel) || exit 1
+# Une branche en retard sur son amont se resynchronise avant de committer.
+amont=$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null)
+if [ -n "$amont" ]; then
+    retard=$(git rev-list --count "HEAD..$amont")
+    if [ "$retard" -gt 0 ]; then
+        echo "pre-commit : la branche a $retard commit(s) de retard sur $amont — git merge --ff-only $amont" >&2
+        exit 1
+    fi
+fi
+# Les contrôles rapides ; un INCONNU (reuse absent du poste) n'arrête pas le commit, la CI tranche.
+sh "$racine/outils/controles.sh" --rapide
+code=$?
+[ "$code" -eq 2 ] && exit 0
+exit "$code"

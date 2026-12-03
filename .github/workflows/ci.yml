@@ -1,0 +1,60 @@
+# SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+# SPDX-License-Identifier: MIT
+#
+# Les contrôles du dépôt sur trois versions de Python, dont la plus ancienne admise avec
+# la plus ancienne version de Pillow admise. Actions épinglées par SHA, outils par version.
+name: CI
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+  # L'alerte d'échec ouvre un ticket (outils/signaler-echec-ci.py).
+  issues: write
+
+jobs:
+  controles:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python: "3.10"
+            pillow: "pillow==11.0.0"
+          - python: "3.12"
+            pillow: "pillow"
+          - python: "3.14"
+            pillow: "pillow"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: ${{ matrix.python }}
+      # Le texte se mesure avec les polices de la machine : les mêmes à chaque passage.
+      - name: Polices
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-liberation fonts-dejavu-core
+      - name: Dépendances
+        run: |
+          python -m pip install "${{ matrix.pillow }}" -r .github/requirements-ci.txt
+          python -m pip install --no-deps -e .
+      # La seule étape qui touche au réseau, comme à l'installation : commit épinglé, empreinte vérifiée.
+      - name: Bibliothèque de formes de draw.io
+        run: python outils/telecharger_bibliotheque.py
+      # Les mêmes contrôles que sur le poste ; ici un test privé de la bibliothèque échoue au lieu d'être sauté.
+      - name: Contrôles (tests, scripts, licences)
+        env:
+          EXIGER_BIBLIOTHEQUE: "1"
+          PYTHON: python
+        run: sh outils/controles.sh
+      - name: La commande installée convertit un exemple
+        run: |
+          drawio2img --version
+          drawio2img exemples/effets.drawio -o "$RUNNER_TEMP/sortie"
+          test -s "$RUNNER_TEMP/sortie/effets.svg" && test -s "$RUNNER_TEMP/sortie/effets.jpg"
+      # Le DERNIER pas : un rouge sur main ouvre un ticket, ou commente celui qui est ouvert.
+      - name: Alerte d'échec
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python outils/signaler-echec-ci.py --signaler

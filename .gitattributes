@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+# SPDX-License-Identifier: MIT
+#
+# LF dans le dépôt, quelle que soit la plateforme de travail.
+* text=auto eol=lf
+
+# Binaires : aucune conversion, jamais.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary

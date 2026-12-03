@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+# SPDX-License-Identifier: MIT
+#
+# Liste blanche : rien n'entre dans le dépôt qui ne soit nommé ici. Un historique git garde ce
+# qu'on y met — un diagramme converti pour essai, une sortie, la bibliothèque de draw.io
+# (non redistribuée : MENTIONS-TIERCES.md) n'y arrivent donc pas par mégarde.
+/*
+!/.gitignore
+!/.gitattributes
+!/.githooks/
+!/.github/
+!/.claude/
+!/LICENSE
+!/LICENSES/
+!/REUSE.toml
+!/README.md
+!/CHANGELOG.md
+!/MENTIONS-TIERCES.md
+!/CLAUDE.md
+!/pyproject.toml
+!/drawio2img.py
+!/comparer.py
+!/d2i/
+!/comparaison/
+!/outils/
+!/docs/
+!/exemples/
+!/tests/
+
+# Dans les dossiers admis : ni cache, ni réglage personnel, ni copie de travail.
+__pycache__/
+*.pyc
+.DS_Store
+/.claude/*
+!/.claude/settings.json
+!/.claude/env-report.sh

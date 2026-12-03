@@ -1,0 +1,40 @@
+# SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+# SPDX-License-Identifier: MIT
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "drawio2svg-jpeg"
+dynamic = ["version"]
+description = "Convertit un fichier draw.io (.drawio) en SVG et en JPEG, entièrement en local"
+readme = "README.md"
+requires-python = ">=3.10"
+# Le code du projet est sous MIT ; les ports des sources de draw.io gardent leurs licences
+# d'origine (MENTIONS-TIERCES.md).
+license = "MIT AND Apache-2.0 AND LicenseRef-drawio-formes"
+license-files = ["LICENSE", "LICENSES/*", "MENTIONS-TIERCES.md"]
+authors = [{ name = "Philippe TRESSARD" }]
+keywords = ["drawio", "diagrams.net", "svg", "jpeg", "conversion"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Environment :: Console",
+    "Topic :: Multimedia :: Graphics :: Graphics Conversion",
+    "Natural Language :: French",
+]
+# Pillow : le JPEG et la mesure du texte. Borne basse essayée en intégration continue.
+dependencies = ["pillow>=11"]
+
+[project.scripts]
+drawio2img = "drawio2img:main"
+
+[project.urls]
+Source = "https://github.com/philippe-tressard/drawio2svg-jpeg"
+
+[tool.setuptools]
+py-modules = ["drawio2img", "comparer"]
+packages = ["d2i", "comparaison"]
+
+[tool.setuptools.dynamic]
+version = { attr = "d2i.__version__" }

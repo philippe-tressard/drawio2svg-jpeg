@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Essai 2 : chaque case de 100 x 100 exerce un point du sous-ensemble. Tout ici doit être rendu à l'identique. -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+     width="600" height="600" viewBox="0 0 600 600" style="color:#c2185b" stroke-linejoin="round" inkscape:version="1.0">
+  <title>Sous-ensemble couvert</title>
+  <metadata><inkscape:note>ignoré sans avertissement</inkscape:note></metadata>
+  <inkscape:grid type="xygrid"/>
+  <defs>
+    <linearGradient id="lin3">
+      <stop offset="0" stop-color="#ffeb3b"/>
+      <stop offset="50%" stop-color="#e53935"/>
+      <stop offset="1" stop-color="#1e88e5"/>
+    </linearGradient>
+    <linearGradient id="diag" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#000"/>
+      <stop offset="0.5" stop-color="#ffeb3b"/>
+      <stop offset="1" stop-color="#d500f9"/>
+    </linearGradient>
+    <linearGradient id="usager" gradientUnits="userSpaceOnUse" x1="210" y1="450" x2="290" y2="450" gradientTransform="rotate(30 250 450)">
+      <stop offset="0.1" stop-color="navy"/>
+      <stop offset="0.9" stop-color="orange"/>
+    </linearGradient>
+    <linearGradient id="base">
+      <stop offset="0" style="stop-color:#00695c;stop-opacity:1"/>
+      <stop offset="1" style="stop-color: #aed581 ; stop-opacity: 0.3"/>
+    </linearGradient>
+    <linearGradient id="herite" xlink:href="#base" x1="0" y1="0" x2="0" y2="1"/>
+    <linearGradient id="herite2" href="#herite" x2="1" y2="0" y1="1"/>
+    <radialGradient id="rad">
+      <stop offset="0" stop-color="white"/>
+      <stop offset="60%" stop-color="#fb8c00"/>
+      <stop offset="100%" stop-color="#4e342e"/>
+    </radialGradient>
+    <radialGradient id="rad-usager" gradientUnits="userSpaceOnUse" cx="470" cy="470" r="28">
+      <stop offset="0" stop-color="#00e5ff" stop-opacity="1"/>
+      <stop offset="1" stop-color="#1a237e" stop-opacity="0.4"/>
+    </radialGradient>
+    <radialGradient id="rad-transforme" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="10" gradientTransform="translate(470 570) scale(2.5)" href="#rad"/>
+    <radialGradient id="rad-aplati" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="10" gradientTransform="translate(430 473) scale(1.8 0.9)" href="#rad"/>
+    <path id="fleche" d="M0 0 L30 10 L0 20 L8 10 Z"/>
+    <g id="paire"><rect width="14" height="14"/><use xlink:href="#fleche" x="18" y="-3" transform="scale(.7)"/></g>
+    <symbol id="cible" viewBox="0 0 20 20">
+      <circle cx="10" cy="10" r="10" fill="#37474f"/>
+      <circle cx="10" cy="10" r="6" fill="#ffca28"/>
+      <path d="M10 2v16M2 10h16" stroke="#d50000" stroke-width="2" fill="none"/>
+    </symbol>
+  </defs>
+
+  <!-- rangée 0 : grammaire des chemins -->
+  <path d="M10 10 L90 10 H 50 V 60 Z M 15,70 85,70 85,90 L15 90 Z" fill="#1976d2" stroke="#0d47a1" stroke-width="3"/>
+  <path d="m110 10 80 0 0 30 -40 0 v20 h-40 z m5,65 h70 v15 h-70z" fill="#43a047" stroke="#1b5e20" stroke-width="3"/>
+  <path d="M210,50 C210,10 250,10 250,50 S290,90 290,50 m-80,35 c0-20,20-20,20,0 s20,20,20,0s20-20 20 0" fill="none" stroke="#6a1b9a" stroke-width="4"/>
+  <path d="M310 40 Q330 0 350 40 T390 40 M310 80 q10 -30 20 0 t20 0 20 0 t 20 0" fill="none" stroke="#e65100" stroke-width="4"/>
+  <path d="M410 40 A30 20 0 0 1 470 40 a15 15 0 1 0 -30 0 a10,10 0 0110,10 a5 5 0 10-10 0 M420 85 a30 12 30 1 1 50 0 a 30 12 30 0 0 -50 0" fill="#ffcc80" stroke="#bf360c" stroke-width="2"/>
+  <!-- le tracé qui repart après z reste en dernier : WebKit le referme à tort quand un M le suit (voir approches.svg) -->
+  <path d="M520 60 S530 40 545 60 T570 60 l1e1+1e1-.5.5-1.5.5 0 25h-6.0E1z M5.1e2 1e1l.5e2.5e1-2.5e1 3e1zl-5-5 5-5" fill="#b2dfdb" stroke="#004d40" stroke-width="2.5"/>
+
+  <!-- rangée 1 : formes de base et traits -->
+  <rect x="8" y="108" width="38" height="24" fill="#ef5350"/>
+  <rect x="54" y="108" width="38" height="24" rx="8" fill="#ab47bc" stroke="#4a148c" stroke-width="2"/>
+  <rect x="8" y="140" width="38" height="52" rx="14" ry="6" fill="#26a69a" stroke="#004d40" stroke-width="2"/>
+  <rect x="54" y="140" width="38" height="52" ry="40" fill="#ffa726"/>
+  <circle cx="130" cy="130" r="22" fill="#42a5f5" stroke="#0d47a1" stroke-width="4" stroke-dasharray="10 6"/>
+  <ellipse cx="160" cy="172" rx="34" ry="18" fill="#d4e157" stroke="#827717" stroke-width="3" stroke-dasharray="12,4,2,4"/>
+  <line x1="215" y1="112" x2="285" y2="112" stroke="#000" stroke-width="10" stroke-linecap="butt"/>
+  <line x1="215" y1="128" x2="285" y2="128" stroke="#000" stroke-width="10" stroke-linecap="round"/>
+  <line x1="215" y1="144" x2="285" y2="144" stroke="#000" stroke-width="10" stroke-linecap="square" fill="red"/>
+  <polyline points="212,190 224,160 236,190" fill="none" stroke="#c62828" stroke-width="8" stroke-linejoin="miter"/>
+  <polyline points="240,190 252,160 264,190" fill="none" stroke="#2e7d32" stroke-width="8" style="stroke-linejoin:round"/>
+  <polyline points="268 190,280 160,292 190" fill="#ffe082" stroke="#1565c0" stroke-width="8" stroke-linejoin="bevel"/>
+  <polygon points="350,105 362,142 331,119 369,119 338,142" fill="#f9a825" fill-rule="nonzero" stroke="#000" stroke-width="1.5"/>
+  <polygon points="350,155 362,192 331,169 369,169 338,192" fill="#f9a825" fill-rule="evenodd" stroke="#000" stroke-width="1.5"/>
+  <path d="M410 110 h80 v80 h-80z M425 125 h50 v50 h-50z M440 140 v20 h20 v-20z" fill="#5c6bc0" fill-rule="evenodd"/>
+  <path d="M440 140 h20 v20 h-20z M446 146 v8 h8 v-8z" fill="#ff7043"/>
+  <path d="M510 115 h80" stroke="#263238" stroke-width="6" stroke-dasharray="14" fill="none"/>
+  <path d="M510 135 h80" stroke="#263238" stroke-width="6" stroke-dasharray="9 5 2" fill="none"/>
+  <path d="M510 155 h80" stroke="#263238" stroke-width="6px" stroke-dasharray="0 10" stroke-linecap="round" fill="none"/>
+  <g transform="translate(510 175) scale(4)"><path d="M0 0h20" stroke="#00838f" stroke-width="1.5" stroke-dasharray="3 1" fill="none"/><circle cx="10" cy="3" r="1.5" stroke="#ad1457" stroke-width=".5" fill="none"/></g>
+
+  <!-- rangée 2 : transformations -->
+  <g fill="#7e57c2">
+    <rect width="30" height="20" transform="translate(10)" y="210"/>
+    <rect width="30" height="20" transform="translate(55 245)"/>
+    <rect width="30" height="20" transform="translate(10,270)"/>
+  </g>
+  <g fill="#26c6da">
+    <path d="M55 105 l15 0 0 15 -15 0z" transform="scale(2)"/>
+    <ellipse cx="50" cy="90" rx="6" ry="6" transform="scale(3.2,2.9)"/>
+  </g>
+  <g fill="#8d6e63" stroke="#3e2723" stroke-width="2">
+    <rect x="275" y="128" width="40" height="16" transform="rotate(20)"/>
+    <rect x="230" y="262" width="40" height="16" transform="rotate(-35 250 270)"/>
+    <rect x="270" y="210" width="20" height="20" transform="rotate(45,280,220)"/>
+  </g>
+  <g fill="#ec407a">
+    <rect x="200" y="210" width="40" height="30" transform="skewX(25)"/>
+    <rect x="310" y="140" width="40" height="30" transform="skewY(20)"/>
+  </g>
+  <rect width="30" height="30" fill="#9ccc65" transform="matrix(1.5 0.5 -0.5 1.2 430 210)"/>
+  <path d="M0 0h20v10h-20z" fill="#5d4037" transform="translate(450,270),rotate(-20)scale(1.8 1.2)"/>
+  <g transform="translate(550 250)" stroke="#1a237e" fill="#c5cae9" stroke-width="2">
+    <g transform="rotate(30)">
+      <g transform="scale(1.5)">
+        <rect x="-20" y="-12" width="40" height="24" stroke-dasharray="6 3"/>
+        <g transform="scale(0.5) rotate(-30)"><circle r="14" style="stroke-width:6;fill:#ffab91"/></g>
+      </g>
+    </g>
+  </g>
+
+  <!-- rangée 3 : structure, héritage, couleurs, opacités -->
+  <g fill="#00897b" stroke="#004d40" stroke-width="3">
+    <rect x="8" y="308" width="24" height="84"/>
+    <rect x="38" y="308" width="24" height="84" fill="#fdd835" stroke-width="1"/>
+    <rect x="68" y="308" width="24" height="84" fill="#fdd835" style="fill:#e53935; stroke : none"/>
+  </g>
+  <use href="#fleche" x="110" y="308" fill="#3949ab"/>
+  <use xlink:href="#fleche" x="150" y="308" stroke="#3949ab" stroke-width="3" fill="none"/>
+  <g fill="#6d4c41"><use href="#fleche" transform="translate(110 335) scale(1.6)"/></g>
+  <use href="#paire" x="150" y="370" fill="#00acc1"/>
+  <use href="#paire" transform="rotate(90 130 380) translate(118 372)" fill="#f4511e"/>
+  <use href="#cible" x="208" y="308" width="40" height="40"/>
+  <use href="#cible" x="250" y="330" width="44" height="66"/>
+  <use href="#cible" x="208" y="360" width="36" height="20"/>
+  <g stroke="none">
+    <rect x="308" y="308" width="18" height="18" fill="#f80"/>
+    <rect x="330" y="308" width="18" height="18" fill="#0288D1"/>
+    <rect x="352" y="308" width="18" height="18" fill="rgb(120, 200, 80)"/>
+    <rect x="374" y="308" width="18" height="18" fill="rgb(100%,20%,40%)"/>
+    <rect x="308" y="330" width="18" height="18" fill="rgba(0,0,255,0.35)"/>
+    <rect x="330" y="330" width="18" height="18" fill="MediumSeaGreen"/>
+    <rect x="352" y="330" width="18" height="18" fill="currentColor"/>
+    <rect x="374" y="330" width="18" height="18" fill="currentColor" color="teal"/>
+    <rect x="308" y="352" width="18" height="18" fill="darkgrey"/>
+    <rect x="330" y="352" width="18" height="18" fill="transparent" stroke="rebeccapurple" stroke-width="2"/>
+    <rect x="352" y="352" width="18" height="18" fill="none" stroke="rgb(30 144 255 / 60%)" stroke-width="4"/>
+    <rect x="374" y="352" width="18" height="18" fill="#0a08"/>
+    <rect x="308" y="374" width="84" height="18" fill="#12345680"/>
+  </g>
+  <rect x="408" y="308" width="84" height="84" fill="#000"/>
+  <rect x="414" y="314" width="34" height="34" fill="#fff" fill-opacity="0.5"/>
+  <rect x="454" y="314" width="34" height="34" fill="none" stroke="#fff" stroke-width="6" stroke-opacity="40%"/>
+  <rect x="414" y="354" width="34" height="34" fill="#ff0" opacity="0.6"/>
+  <g opacity="0.5"><rect x="454" y="354" width="15" height="34" fill="#0ff"/><rect x="473" y="354" width="15" height="34" fill="#f0f" fill-opacity="0.5"/></g>
+  <rect x="508" y="308" width="84" height="84" fill="#cfd8dc"/>
+  <rect x="514" y="314" width="30" height="30" fill="#d50000" display="none"/>
+  <g style="display:none"><rect x="514" y="314" width="72" height="72" fill="#d50000"/></g>
+  <g visibility="hidden"><rect x="550" y="314" width="30" height="30" fill="#d50000"/><rect x="514" y="352" width="30" height="30" fill="#2e7d32" visibility="visible"/></g>
+  <switch><foreignObject requiredExtensions="http://exemple.invalid/ext" width="10" height="10"/><rect x="550" y="352" width="30" height="30" fill="#1565c0"/><rect x="514" y="314" width="72" height="72" fill="#d50000"/></switch>
+
+  <!-- rangée 4 : dégradés -->
+  <rect x="8" y="410" width="84" height="35" fill="url(#lin3)"/>
+  <ellipse cx="50" cy="472" rx="42" ry="18" fill="url(#lin3)" stroke="#000" stroke-width="1"/>
+  <rect x="105" y="410" width="90" height="30" fill="url(#diag)"/>
+  <rect x="135" y="445" width="30" height="50" fill="url('#diag')"/>
+  <path d="M210 410 h80 v80 h-80z" fill="url(#usager)"/>
+  <rect x="308" y="408" width="84" height="84" fill="#212121"/>
+  <rect x="312" y="412" width="36" height="36" fill="url(#base)"/>
+  <rect x="352" y="412" width="36" height="36" fill="url(#herite)"/>
+  <circle cx="330" cy="470" r="18" fill="url(#herite2)"/>
+  <rect x="352" y="452" width="36" height="36" fill="url(#absent) #ffee58"/>
+  <circle cx="430" cy="430" r="22" fill="url(#rad)"/>
+  <rect x="408" y="408" width="84" height="84" fill="none" stroke="#999"/>
+  <circle cx="470" cy="470" r="20" fill="url(#rad-usager)"/>
+  <!-- dégradés radiaux devenus elliptiques, axes restés droits : par la boîte de la forme, puis par gradientTransform -->
+  <ellipse cx="471" cy="428" rx="17" ry="10" fill="url(#rad)"/>
+  <rect x="412" y="460" width="36" height="26" fill="url(#rad-aplati)"/>
+  <g transform="translate(550 450) rotate(25) scale(1.6 0.8)">
+    <rect x="-24" y="-24" width="48" height="48" fill="url(#diag)" fill-opacity="0.8"/>
+  </g>
+
+  <!-- rangée 5 : cas mêlés -->
+  <defs><rect id="plaque" width="40" height="24" rx="4"/></defs>
+  <use href="#plaque" x="8" y="510" fill="url(#lin3)"/>
+  <use href="#plaque" x="8" y="545" fill="url(#diag)" transform="translate(40 0) scale(1 1.5) translate(-40 -185)"/>
+  <g transform="translate(110 510) skewX(20)"><rect width="60" height="36" fill="url(#diag)"/></g>
+  <g transform="translate(110 565) skewY(-10)"><rect width="80" height="30" fill="url(#lin3)"/></g>
+  <svg x="210" y="510" width="80" height="80" viewBox="0 0 40 40">
+    <rect width="40" height="40" fill="#fff3e0"/>
+    <rect x="5" y="5" width="50%" height="25%" fill="#ef6c00"/>
+    <circle cx="50%" cy="75%" r="15%" fill="#4527a0"/>
+  </svg>
+  <rect x="310" y="510" width="10%" height="5%" fill="#00796b"/>
+  <line x1="55%" y1="560" x2="65%" y2="590" stroke="#c51162" stroke-width="3pt"/>
+  <circle cx="380" cy="560" r="2.5%" fill="#ffab00"/>
+  <g transform="translate(430 550) rotate(40) scale(1.4)"><circle r="14" fill="url(#rad)"/></g>
+  <circle cx="470" cy="570" r="24" fill="url(#rad-transforme)"/>
+  <g style="fill:#00b8d4;stroke:#01579b;stroke-width:4;stroke-linecap:round;stroke-dasharray:1 7">
+    <path d="M512 520 h76" stroke-dasharray="none" stroke="inherit"/>
+    <path d="M512 540 h76" fill="none"/>
+    <path d="M512 560 h76 v30 h-76z" stroke-width="1" style="stroke-width:2 !important; stroke-dasharray:none"/>
+  </g>
+</svg>
