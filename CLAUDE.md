@@ -40,7 +40,9 @@ Bonnes pratiques valables pour tous les projets : `~/.claude/standards/` (routag
 5. **Un fichier `.drawio` est une donnée hostile** : toute valeur qui en sort vers le SVG passe
    par une liste blanche (`styles.couleur_sure`, `styles.famille_sure`, `texte.css_sur`,
    `texte.lien_sur`), tout nombre par `styles.borner`. Un nouveau champ repris dans la sortie
-   ajoute son cas à `tests/` avant d'être livré.
+   ajoute son cas à `tests/` avant d'être livré. Toute décompression ou analyse d'un contenu du
+   fichier passe par le budget de `modele` (`_degonfler`, `_analyser`), jamais d'un seul bloc ; une
+   image n'est ouverte par Pillow qu'avec `formats=` et sous le plafond de pixels.
 6. **Ce qui n'est pas rendu se dit** : un avertissement dans le journal de la conversion et une
    ligne dans `docs/LIMITES.md`. Une limite levée s'y retire dans le même commit.
 7. **La commande n'est qu'un habillage** : toute conversion passe par `d2i/conversion.py`, que

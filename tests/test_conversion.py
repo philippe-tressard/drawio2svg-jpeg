@@ -16,28 +16,16 @@ import re
 import sys
 import threading
 import unittest
-import urllib.parse
 import xml.etree.ElementTree as ET
-import zlib
 from unittest import mock
 
-from commun import EXEMPLES, RACINE, CasDeTest, lancer_python, sans_mode_strict, sommet_fautif, sommets_dessines
+from commun import (EXEMPLES, RACINE, CasDeTest, bloc_png, lancer_python, png_porteur, sans_mode_strict, sommet_fautif,
+                    sommets_dessines)
 
 import d2i
 from d2i import composition, conversion
 
 EFFETS = EXEMPLES / 'effets.drawio'
-
-
-def _bloc_png(nature: bytes, valeur: bytes) -> bytes:
-    return len(valeur).to_bytes(4, 'big') + nature + valeur + zlib.crc32(nature + valeur).to_bytes(4, 'big')
-
-
-def png_porteur(xml: str, comprime: bool) -> bytes:
-    """Un PNG réduit à ce que draw.io y lit : sa signature, puis le bloc de texte qui porte le diagramme."""
-    texte = urllib.parse.quote(xml, safe='').encode('ascii')
-    bloc = _bloc_png(b'zTXt', b'mxfile\0\0' + zlib.compress(texte)) if comprime else _bloc_png(b'tEXt', b'mxfile\0' + texte)
-    return b'\x89PNG\r\n\x1a\n' + bloc + _bloc_png(b'IDAT', b'') + _bloc_png(b'IEND', b'')
 
 
 def diagramme_imbrique(niveaux: int) -> bytes:
@@ -80,7 +68,7 @@ class EnBibliotheque(CasDeTest):
         dossier = self.dossier_temporaire()
         cas = (('absent.drawio', None, 'introuvable'), ('vide.drawio', b'', 'vide'),
                ('texte.drawio', b'pas du xml', 'XML illisible'), ('autre.xml', b'<a><b/></a>', 'aucun diagramme'),
-               ('nue.png', b'\x89PNG\r\n\x1a\n' + _bloc_png(b'IDAT', b''), 'sans diagramme'),
+               ('nue.png', b'\x89PNG\r\n\x1a\n' + bloc_png(b'IDAT', b''), 'sans diagramme'),
                ('nue.svg', b'<svg xmlns="http://www.w3.org/2000/svg"/>', 'sans diagramme'))
         for nom, contenu, fragment in cas:
             with self.subTest(nom):

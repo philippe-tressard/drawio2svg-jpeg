@@ -33,6 +33,11 @@ contraire.
 
 | Borne | Valeur | Au-delà |
 |---|---|---|
+| Fichier lu, et tout ce qu'il porte une fois décompressé (toutes pages) | 64 Mo | erreur, code 1 |
+| Balises XML d'un fichier (toutes pages) | 200 000 | erreur, code 1 |
+| Image embarquée | PNG, JPEG, GIF, WebP ou BMP, de 25 millions de pixels au plus | non dessinée dans le JPEG, signalée (le SVG la garde telle quelle) |
+| Libellés d'une page | 1 million de caractères mis en page | libellés suivants non rendus, signalé |
+| Sauts de ligne d'une page | 10 millions d'essais de croisement, quelque 2 000 arêtes à sauts (draw.io : 150 millions) | arêtes suivantes peintes sans saut, signalé |
 | Côté d'un JPEG | 65 535 pixels (limite du format) | erreur, code 2 : réduire `--echelle` |
 | Surface d'un JPEG | 400 millions de pixels (1,2 Go de mémoire) | erreur, code 2 |
 | Texte dans le JPEG | 16 384 pixels de haut sur la toile | non dessiné, signalé |
@@ -60,12 +65,24 @@ plus l'auteur du programme appelant qui choisit ce qui est envoyé.
 - **Une conversion à la fois** dans le processus, comme en bibliothèque : les demandes admises
   attendent leur tour. Pour du débit, lancer plusieurs services derrière un répartiteur.
 - **Pas de délai sur la conversion elle-même** : une demande admise va à son terme, même si
-  l'appelant est parti. Les bornes ci-dessus limitent ce qu'elle peut coûter.
+  l'appelant est parti. Les bornes de la lecture (plus haut) limitent ce qu'elle peut coûter, sans
+  le rendre négligeable : au pire mesuré, une page occupe la conversion 45 secondes et 430 Mo, et
+  les autres demandes attendent ; `/rapport`, qui calcule toutes les pages, peut demander plus.
+- Les 30 secondes valent pour le corps entier ; pour la ligne de requête et les en-têtes, c'est
+  le délai de chaque lecture.
 - **Un jeton unique**, sans comptes ni droits par appelant ; le changer demande de relancer le service.
 - Une connexion par demande (pas de connexion gardée ouverte), et aucun appel depuis une page web.
+- Le service ne reçoit pas de nom de fichier : dans un libellé, la variable `%filename%` vaut
+  « fichier reçu ». Le reste de la sortie est celle de la commande, à l'octet près.
 - Le journal porte l'adresse IP de l'appelant ; il va sur la sortie d'erreur, et le service ne
   l'écrit nulle part : sa conservation est le choix de qui le lance.
 - Éprouvé par les tests sur la boucle locale ; pas sous charge, ni derrière un relais donné.
+
+Ces bornes tiennent ce qu'un fichier construit pour nuire peut coûter. Mesuré sur un portable de
+2026, pour une page : un fichier de 300 Ko fait pour se déployer en 240 Mo est refusé en une
+seconde, sous 130 Mo de mémoire ; une page au plafond de texte demande 6 secondes et 150 Mo en SVG,
+45 secondes et 430 Mo en JPEG ; les sauts de ligne, 7 secondes au plus ; 88 000 cellules, 2 secondes
+et 360 Mo. Ce sont des ordres de grandeur, pas des garanties : ils dépendent de la machine.
 
 Le temps de rendu d'un JPEG croît avec la surface et le nombre de formes translucides ou en
 dégradé : un SVG embarqué de 19 000 disques translucides demande une douzaine de secondes.

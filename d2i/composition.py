@@ -13,12 +13,14 @@ from .aretes import couche, point_libelle, tracer_arete
 from .effets import boite_englobante
 from .formes import dessiner_sommet
 from .libelles import libelle_arete, libelle_sommet, mettre_en_page
+from . import ligne_arete
 from .ligne_arete import Validees
 from .modele import Diagramme, placer_sur_arete
 from .scene import Groupe, Libelle, appliquer, rotation_autour
 from .texte import lien_sur
 
 PASSES_MAX = 3                  # recadrages successifs tolérés avant d'abandonner
+TEXTE_MAX = 1_000_000           # caractères de libellés mis en page par page ; la mise en page coûte par caractère
 VARIABLE_STRICTE = 'DRAWIO2IMG_STRICT'
 
 
@@ -80,6 +82,16 @@ def _cadrer_libelle(lib, cadre: _Cadre) -> None:
 def _composer(diag: Diagramme, mesureur, journal: Journal, cadre: _Cadre) -> Groupe:
     pertes = {}     # effet de style non rendu → cellules concernées
     validees = Validees()   # arêtes déjà tracées, que les suivantes peuvent sauter (jumpStyle)
+    reste, omis = [TEXTE_MAX], []       # budget de texte de la page ; cellules dont le libellé ne l'a pas eu
+
+    def texte_admis(c) -> str:
+        """Le libellé de la cellule, tant que la page n'a pas épuisé son budget de texte."""
+        libelle = diag.texte(c)
+        if len(libelle) > reste[0]:
+            omis.append(c.id)
+            return ''
+        reste[0] -= len(libelle)
+        return libelle
 
     def dessiner(c, g: Groupe):
         """Ajoute à `g` les formes et le libellé de la cellule ; renvoie le tracé d'une arête."""
@@ -92,7 +104,7 @@ def _composer(diag: Diagramme, mesureur, journal: Journal, cadre: _Cadre) -> Gro
                     for texte in (e.elements if isinstance(e, Groupe) and e.id is None else [e]):
                         if isinstance(texte, Libelle):
                             mettre_en_page(texte, mesureur)
-            lib = libelle_sommet(c, diag.texte(c))
+            lib = libelle_sommet(c, texte_admis(c))
         elif c.sommet:
             journal.avertir(f'sommet {c.id} attaché à une arête qui n\'a pas pu être tracée : ignoré')
         elif c.arete:
@@ -100,7 +112,7 @@ def _composer(diag: Diagramme, mesureur, journal: Journal, cadre: _Cadre) -> Gro
             if trace:
                 cadre.ajouter(*trace.boite)
                 g.elements += trace.formes
-                lib = libelle_arete(c, diag.texte(c), point_libelle(trace.points, c.geo))
+                lib = libelle_arete(c, texte_admis(c), point_libelle(trace.points, c.geo))
                 for e in c.enfants:     # étiquettes et formes posées sur l'arête
                     if e.sommet and e.geo is not None and e.geo.relatif:
                         placer_sur_arete(e, point_libelle(trace.points, e.geo))
@@ -137,6 +149,12 @@ def _composer(diag: Diagramme, mesureur, journal: Journal, cadre: _Cadre) -> Gro
     racine = Groupe(elements=[groupe(r) for r in diag.racines])
     for perte, cellules in pertes.items():
         journal.avertir(f'{perte} : {len(cellules)} cellule(s), dont {cellules[0]}')
+    if validees.essais > ligne_arete.ESSAIS_MAX:
+        journal.avertir(f'plus de {ligne_arete.ESSAIS_MAX} essais de croisement sur la page : les arêtes suivantes '
+                        'sont peintes sans saut de ligne')
+    if omis:
+        journal.avertir(f'plus de {TEXTE_MAX} caractères de libellés sur la page : {len(omis)} libellé(s) non rendu(s), '
+                        f'dont celui de la cellule {omis[0]}')
     return racine
 
 

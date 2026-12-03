@@ -8,6 +8,15 @@ sémantique. La version est celle de `d2i/__init__.py`, que `drawio2img --versio
 - **Service HTTP local** (`drawio2img-service`) : un programme envoie un fichier draw.io et reçoit
   le SVG, le JPEG ou le rapport JSON. Éteint par défaut, boucle locale seulement ; jeton exigé pour
   l'ouvrir au réseau ; bornes propres (16 Mo, échelle 4, 25 millions de pixels, 4 demandes à la fois).
+- **Lecture bornée en mémoire** : décompression et analyse par morceaux, sur un budget commun à
+  toutes les pages (64 Mo, 200 000 balises) ; une page compressée ne se décompresse que si on la
+  lit. Un fichier de 300 Ko pouvait demander 5 Go de mémoire, et 15 Go avec vingt pages.
+- **Temps borné** : une page met en page un million de caractères de libellés au plus, et ses sauts
+  de ligne s'arrêtent à dix millions d'essais (150 millions dans draw.io, deux minutes en Python) ;
+  au-delà, le reste est rendu sans, et c'est dit. Un libellé de 16 Mo demandait 100 secondes et 2 Go.
+- **Images embarquées** : seuls PNG, JPEG, GIF, WebP et BMP sont décodés pour le JPEG, sous
+  25 millions de pixels. Une image de 30 Ko pouvait demander 1,3 Go ; un contenu d'un autre format
+  (EPS, que Pillow confie à Ghostscript) était ouvert quel que soit le type déclaré.
 - Vignettes, aperçu, guide de contribution et politique de sécurité ; installation du README
   éprouvée sous Linux, macOS et Windows en intégration continue.
 - Le téléchargement de la bibliothèque de formes dit quoi faire quand il échoue (proxy, hors ligne).

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import io
 import math
+import warnings
 
 from PIL import Image, ImageColor, ImageFilter
 
@@ -24,6 +25,10 @@ MARGE_TEXTE = 3.0
 PIXELS_BANDE = 40_000_000       # toile suréchantillonnée d'une bande : une grande image se rend par bandes
 COTE_MAX = 65535                # plus grand côté qu'un fichier JPEG peut décrire
 PIXELS_MAX = 400_000_000        # plus grande image rendue : 3 octets par pixel en mémoire, soit 1,2 Go
+PIXELS_IMAGE_MAX = 25_000_000   # plus grande image embarquée décodée : 4 octets par pixel, soit 100 Mo
+# Les seuls décodeurs offerts à une image embarquée. Pillow reconnaît seul le format d'un contenu, quel
+# que soit le type qu'il déclare : sans cette liste, il ouvrirait aussi de l'EPS, qui lance Ghostscript.
+FORMATS_IMAGE = ('PNG', 'JPEG', 'GIF', 'WEBP', 'BMP')
 
 
 def _attenuer(masque, opacite: float):
@@ -146,11 +151,16 @@ class _Rendu:
         if e.mime == 'image/svg+xml':
             self._image_vectorielle(e)
             return
+        Image.init()
         try:
-            source = Image.open(io.BytesIO(e.donnees))
+            with warnings.catch_warnings():     # la taille se juge ci-dessous : pas d'avertissement de Pillow sur la console
+                warnings.simplefilter('ignore', Image.DecompressionBombWarning)
+                source = Image.open(io.BytesIO(e.donnees), formats=[f for f in FORMATS_IMAGE if f in Image.OPEN])
+            if source.width * source.height > PIXELS_IMAGE_MAX:
+                raise ValueError(f'{source.width} × {source.height} pixels, plus de {PIXELS_IMAGE_MAX // 10 ** 6} millions')
             source = source.convert('RGBA')
         except (OSError, ValueError, Image.DecompressionBombError) as erreur:
-            self.journal.avertir(f'image {e.mime} non dessinée dans le JPEG : {erreur}')
+            self.journal.avertir(f'image {e.mime[:40]} non dessinée dans le JPEG : {erreur}')
             return
         x, y, l, h = e.x, e.y, e.l, e.h
         if e.proportions:           # ajustée dans la boîte et centrée, sans déformation

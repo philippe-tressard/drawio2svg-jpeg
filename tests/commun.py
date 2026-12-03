@@ -18,7 +18,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.parse
 import xml.etree.ElementTree as ET
+import zlib
 from pathlib import Path
 from unittest import mock
 
@@ -124,6 +126,17 @@ def lancer_python(*arguments: str, dossier=None, strict: bool = True,
 def lancer_convertisseur(*arguments: str, **reglages) -> subprocess.CompletedProcess:
     """Lance drawio2img.py comme le ferait un utilisateur (réglages : ceux de lancer_python)."""
     return lancer_python(str(CONVERTISSEUR), *arguments, **reglages)
+
+
+def bloc_png(nature: bytes, valeur: bytes) -> bytes:
+    return len(valeur).to_bytes(4, 'big') + nature + valeur + zlib.crc32(nature + valeur).to_bytes(4, 'big')
+
+
+def png_porteur(xml: str, comprime: bool) -> bytes:
+    """Un PNG réduit à ce que draw.io y lit : sa signature, puis le bloc de texte qui porte le diagramme."""
+    texte = urllib.parse.quote(xml, safe='').encode('ascii')
+    bloc = bloc_png(b'zTXt', b'mxfile\0\0' + zlib.compress(texte)) if comprime else bloc_png(b'tEXt', b'mxfile\0' + texte)
+    return b'\x89PNG\r\n\x1a\n' + bloc + bloc_png(b'IDAT', b'') + bloc_png(b'IEND', b'')
 
 
 def racine_svg(chemin) -> ET.Element:

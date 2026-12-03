@@ -36,7 +36,10 @@ from .styles import ARC_LIGNE, BORNE, un
 SAUT_DEFAUT = 6             # Graph.defaultJumpSize
 PAS_COURBE = 16             # Graph.curvePointSteps : points par tronçon de la courbe de saut
 SEUIL = 0.5                 # tolérance des croisements, en unités de la page
-ESSAIS_MAX = 150_000_000    # Graph.maxLineJumpTests : au-delà, les arêtes se peignent sans saut
+# Graph.maxLineJumpTests : au-delà, les arêtes se peignent sans saut. draw.io fixe 150 millions ; ici
+# 10 millions, soit quelque 2 000 arêtes à sauts sur une page : un essai coûte bien plus en Python, et
+# le plafond de draw.io laisserait un fichier de 2 Mo occuper le programme près de deux minutes.
+ESSAIS_MAX = 10_000_000
 # Formes d'arête qui peignent une courbe (Graph.edgeSupportsCurved) ; None : forme par défaut.
 FORMES_COURBES = frozenset({None, 'connector', 'filledEdge', 'wire', 'pipe', 'link', 'flexArrow', 'taperedArrow'})
 

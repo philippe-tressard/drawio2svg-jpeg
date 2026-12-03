@@ -83,11 +83,17 @@ n'est jamais cherché sur le réseau : ce qui manque est signalé.
 
 ## 7. Garde-fous face à un fichier hostile
 
-Nombres bornés à la lecture ; profondeur d'imbrication suivie sans récursion à la lecture, et dans
+Lecture sur budget : décompression, décodage et analyse XML avancent par morceaux d'un mégaoctet,
+et un seul compte d'octets et de balises vaut pour toutes les pages d'un fichier — une page
+compressée ne se décompresse que si on la lit. Une page ne met en page qu'un million de caractères
+de libellés, et ne dépense que dix millions d'essais de croisement pour ses sauts de ligne : au-delà,
+le reste est rendu sans, et le journal le dit. Nombres bornés à la lecture ; profondeur d'imbrication suivie sans récursion à la lecture, et dans
 un fil à grande pile ensuite ; au plus 120 balises HTML imbriquées ; listes blanches pour les
 couleurs, les familles de police, les liens (`http`, `https`, `mailto`, ancres) et les chemins
 d'image ; SVG embarqués lus sans entité externe, avec plafonds de taille, d'éléments et de
-segments ; image JPEG plafonnée à 65 535 pixels de côté et 400 millions de pixels.
+segments ; images matricielles embarquées ouvertes par une liste fermée de décodeurs, et décodées
+seulement sous 25 millions de pixels ; image JPEG plafonnée à 65 535 pixels de côté et 400 millions
+de pixels.
 
 ## 8. Enchaînement et filet de sécurité — `d2i/conversion.py`
 

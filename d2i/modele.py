@@ -19,7 +19,9 @@ from dataclasses import dataclass, field
 
 from .styles import Style, analyser, borner, couleur_sure
 
-TAILLE_MAX_XML = 256 * 1024 * 1024   # garde-fou contre une bombe de décompression
+TAILLE_MAX_XML = 64 * 1024 * 1024    # octets d'un fichier, et de tout ce qu'il porte une fois décompressé
+BALISES_MAX = 200_000                # balises XML d'un fichier, toutes pages comprises
+MORCEAU = 1 << 20                    # la décompression et l'analyse avancent par morceaux de cette taille
 SIGNATURE_PNG = b'\x89PNG\r\n\x1a\n'
 CLES_PNG = (b'mxfile', b'mxGraphModel')     # blocs de texte où draw.io range le diagramme
 SANS_DIAGRAMME = ('sans diagramme draw.io embarqué : l\'exporter avec « Inclure une copie de mon diagramme », '
@@ -191,24 +193,77 @@ def _cellule(noeud) -> Cellule | None:
         est_objet=objet, visible=mx.get('visible') != '0', replie=mx.get('collapsed') == '1')
 
 
-def _degonfler(donnees: bytes, bits: int) -> bytes:
-    """Décompression bornée ; `bits` : -15 pour un deflate brut, 15 pour un flux zlib."""
+class _Budget:
+    """Ce qu'un fichier peut encore faire décompresser et analyser. Un seul compte pour toutes ses
+    pages : un fichier de quelques kilo-octets ne se déploie pas en gigaoctets."""
+
+    def __init__(self):
+        self.octets, self.balises = TAILLE_MAX_XML, BALISES_MAX
+
+    def octets_lus(self, nombre: int) -> None:
+        self.octets -= nombre
+        if self.octets < 0:
+            raise ErreurLecture(f'contenu de plus de {TAILLE_MAX_XML // 2 ** 20} Mo une fois décompressé')
+
+    def balises_lues(self, nombre: int) -> None:
+        self.balises -= nombre
+        if self.balises < 0:
+            raise ErreurLecture(f'plus de {BALISES_MAX} balises XML')
+
+
+def _tranches(octets: bytes):
+    return (octets[i:i + MORCEAU] for i in range(0, len(octets), MORCEAU))
+
+
+def _degonfler(donnees: bytes, bits: int, budget: _Budget):
+    """Décompression par morceaux, comptée au budget ; `bits` : -15 pour un deflate brut, 15 pour un flux zlib."""
     moteur = zlib.decompressobj(bits)
-    clair = moteur.decompress(donnees, TAILLE_MAX_XML)
-    if moteur.unconsumed_tail:
-        raise ErreurLecture('diagramme décompressé trop volumineux')
-    return clair
+    while donnees and not moteur.eof:
+        clair = moteur.decompress(donnees, MORCEAU)
+        budget.octets_lus(len(clair))
+        yield clair
+        donnees = moteur.unconsumed_tail
+    reste = moteur.flush()      # ce que le dernier morceau, plein, a laissé en attente : quelques octets
+    budget.octets_lus(len(reste))
+    yield reste
 
 
-def _decompresser(texte: str):
-    """Diagramme compressé : base64 → deflate brut → encodage d'URL."""
+def _sans_pourcents(morceaux):
+    """Décode l'encodage d'URL morceau par morceau ; un « %XX » à cheval sur deux morceaux attend la
+    suite. D'un seul bloc, urllib dresse une liste d'un élément par « % » : vingt fois la taille du texte."""
+    retenue = b''
+    for morceau in morceaux:
+        morceau = retenue + morceau
+        coupe = morceau.rfind(b'%', max(0, len(morceau) - 2))
+        retenue, morceau = (morceau[coupe:], morceau[:coupe]) if coupe != -1 else (b'', morceau)
+        yield urllib.parse.unquote_to_bytes(morceau)
+    yield urllib.parse.unquote_to_bytes(retenue)
+
+
+def _analyser(morceaux, budget: _Budget):
+    """Racine XML d'un flux d'octets ; les balises se comptent au budget pendant l'analyse, pas après."""
+    lecteur, racine = ET.XMLPullParser(('start',)), None
+    for morceau in morceaux:
+        lecteur.feed(morceau)
+        nombre = 0
+        for _, element in lecteur.read_events():
+            nombre += 1
+            if racine is None:
+                racine = element
+        budget.balises_lues(nombre)
+    lecteur.close()             # lève ParseError si le document est vide ou inachevé
+    return racine
+
+
+def _decompresser(texte: str, budget: _Budget):
+    """Diagramme compressé : base64 → deflate brut → encodage d'URL → XML, sans jamais tout tenir d'un bloc."""
     try:
-        return ET.fromstring(urllib.parse.unquote(_degonfler(base64.b64decode(texte), -15).decode('utf-8')))
+        return _analyser(_sans_pourcents(_degonfler(base64.b64decode(texte), -15, budget)), budget)
     except (ValueError, zlib.error, ET.ParseError) as e:
         raise ErreurLecture(f'diagramme compressé illisible : {e}') from e
 
 
-def _diagramme_du_png(octets: bytes) -> bytes | None:
+def _diagramme_du_png(octets: bytes, budget: _Budget) -> bytes | None:
     """XML du diagramme qu'un PNG de draw.io transporte (port d'Editor.extractGraphModelFromPng)."""
     pos = len(SIGNATURE_PNG)
     while pos + 8 <= len(octets):
@@ -219,11 +274,11 @@ def _diagramme_du_png(octets: bytes) -> bytes | None:
         if nature in (b'tEXt', b'zTXt') and cle in CLES_PNG:
             if nature == b'zTXt':       # un octet de méthode, puis un flux zlib — deflate brut chez d'anciens exports
                 try:
-                    valeur = _degonfler(valeur[1:], 15)
+                    valeur = b''.join(_degonfler(valeur[1:], 15, budget))
                 except zlib.error:
-                    valeur = _degonfler(valeur[1:], -15)
+                    valeur = b''.join(_degonfler(valeur[1:], -15, budget))
                 valeur = valeur.replace(b'+', b' ')
-            return urllib.parse.unquote_to_bytes(valeur) if valeur.startswith(b'%') else valeur
+            return b''.join(_sans_pourcents(_tranches(valeur))) if valeur.startswith(b'%') else valeur
         pos += 12 + longueur
     return None
 
@@ -244,7 +299,7 @@ def _contenu(source) -> tuple:
         raise ErreurLecture(f'{chemin} : lecture impossible ({e.strerror or e})') from e
 
 
-def _racine(octets: bytes, nom: str):
+def _racine(octets: bytes, nom: str, budget: _Budget):
     """Racine XML du diagramme, quel que soit son emballage."""
     if len(octets) > TAILLE_MAX_XML:
         raise ErreurLecture(f'{nom} : fichier de plus de {TAILLE_MAX_XML // 2 ** 20} Mo')
@@ -252,14 +307,14 @@ def _racine(octets: bytes, nom: str):
         raise ErreurLecture(f'{nom} : fichier vide')
     try:
         if octets.startswith(SIGNATURE_PNG):
-            octets = _diagramme_du_png(octets)
+            octets = _diagramme_du_png(octets, budget)
             if octets is None:
                 raise ErreurLecture(f'{nom} : image PNG {SANS_DIAGRAMME}')
-        racine = ET.fromstring(octets)
+        racine = _analyser(_tranches(octets), budget)
         if racine.tag.rpartition('}')[2] == 'svg':      # le diagramme est dans l'attribut « content »
             if not racine.get('content'):
                 raise ErreurLecture(f'{nom} : image SVG {SANS_DIAGRAMME}')
-            racine = ET.fromstring(racine.get('content'))
+            racine = _analyser(_tranches(racine.get('content').encode('utf-8')), budget)
     except ET.ParseError as e:
         raise ErreurLecture(f'{nom} : ce n\'est pas un fichier draw.io (XML illisible, ligne {e.position[0]}, '
                             f'colonne {e.position[1]})') from None
@@ -268,28 +323,34 @@ def _racine(octets: bytes, nom: str):
     return racine
 
 
-def _pages(racine) -> list:
-    """Liste des (nom, mxGraphModel) du fichier."""
+def _pages(racine, budget: _Budget) -> list:
+    """Liste des (nom, lecture du mxGraphModel) du fichier. Une page compressée ne se décompresse
+    que si on la lit : en demander une ne coûte pas les autres."""
     if racine.tag == 'mxGraphModel':
-        return [('', racine)]
+        return [('', lambda: racine)]
     pages = []
     for d in racine.iter('diagram'):
         modele = d.find('mxGraphModel')
-        if modele is None:
-            modele = _decompresser((d.text or '').strip())
-        pages.append((d.get('name', ''), modele))
+        pages.append((d.get('name', ''), (lambda m=modele: m) if modele is not None
+                      else (lambda texte=(d.text or '').strip(): _decompresser(texte, budget))))
     return pages
+
+
+def _au_nom(nom: str, lecture):
+    """Résultat de `lecture` ; une erreur de lecture y gagne le nom du fichier, si elle ne le porte pas."""
+    try:
+        return lecture()
+    except ErreurLecture as e:
+        if str(e).startswith(nom):
+            raise
+        raise ErreurLecture(f'{nom} : {e}') from None
 
 
 def _lire(source, nom: str | None = None) -> tuple:
     """(pages, nom du fichier) d'une source : un chemin, ou le contenu d'un fichier."""
     octets, chemin = _contenu(source)
-    try:
-        pages = _pages(_racine(octets, nom or chemin))
-    except ErreurLecture as e:
-        if str(e).startswith(nom or chemin):
-            raise
-        raise ErreurLecture(f'{nom or chemin} : {e}') from None
+    budget = _Budget()
+    pages = _au_nom(nom or chemin, lambda: _pages(_racine(octets, nom or chemin, budget), budget))
     if not pages:
         raise ErreurLecture(f'{nom or chemin} : aucun diagramme draw.io dans ce fichier')
     return pages, nom or chemin
@@ -298,7 +359,8 @@ def _lire(source, nom: str | None = None) -> tuple:
 def _construire(pages: list, page: int, chemin: str) -> Diagramme:
     if not 0 <= page < len(pages):
         raise ErreurLecture(f'{chemin} : page {page + 1} absente, le fichier en compte {len(pages)}')
-    nom, modele = pages[page]
+    nom, lecture = pages[page]
+    modele = _au_nom(chemin, lecture)
     conteneur = modele.find('root')
     if conteneur is None:
         raise ErreurLecture(f'{chemin} : mxGraphModel sans <root>')

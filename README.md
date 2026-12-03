@@ -232,6 +232,9 @@ commande :
 python -c "import secrets; print(secrets.token_urlsafe(32))" > jeton.txt
 ```
 
+Sous Windows, lancez cette commande dans l'invite de commandes (`cmd`) : la redirection de
+PowerShell 5 écrirait le fichier dans un encodage que le service refuse.
+
 ```bash
 drawio2img-service --adresse 0.0.0.0 --fichier-jeton jeton.txt
 ```
@@ -250,7 +253,7 @@ curl -H "Authorization: Bearer $(cat jeton.txt)" --data-binary @schema.drawio 'h
 - Il n'est pas fait pour être appelé depuis une page web : il refuse tout appel portant un en-tête
   `Origin` et n'envoie aucun en-tête CORS.
 - Bornes : 16 Mo par fichier, 4 demandes à la fois (les conversions passent l'une après l'autre),
-  30 secondes pour envoyer une demande. Le détail : [docs/LIMITES.md](docs/LIMITES.md#service-http).
+  30 secondes pour envoyer le fichier. Une conversion admise va à son terme. Le détail : [docs/LIMITES.md](docs/LIMITES.md#service-http).
 
 ## En cas de souci
 
@@ -291,8 +294,9 @@ Le détail, module par module : [docs/FONCTIONNEMENT.md](docs/FONCTIONNEMENT.md)
   fermée, et chaque refus est vérifié par un test.
 - **Un fichier `.drawio` est une donnée non fiable.** Les libellés HTML sont réduits à une liste
   blanche de balises, d'attributs et de CSS ; couleurs, polices, liens et chemins d'image sont
-  filtrés ; nombres, profondeur d'imbrication et taille d'image sont bornés. Des fichiers hostiles
-  font partie des tests.
+  filtrés ; nombres, profondeur d'imbrication et taille d'image sont bornés ; la décompression et
+  l'analyse se font sur un budget, pour qu'un petit fichier ne coûte pas des gigaoctets. Des
+  fichiers hostiles font partie des tests.
 
 ## Tests
 
