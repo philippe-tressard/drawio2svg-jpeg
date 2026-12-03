@@ -33,7 +33,9 @@ drawio2img schema.drawio -o sortie
 ```
 
 Le programme relit le fichier comme le fait draw.io — formes, arêtes, routage, libellés — et
-écrit un SVG de même structure que l'export de draw.io, puis un JPEG du même dessin. Sur un schéma
+écrit un SVG de même structure que l'export de draw.io, puis un JPEG du même dessin. Il
+s'emploie en [ligne de commande](#utilisation), en [bibliothèque Python](#utiliser-comme-bibliothèque)
+ou, entre deux programmes, en [service HTTP local](#utiliser-comme-service-http). Sur un schéma
 d'architecture réel de 90 cellules, comparé à l'export de draw.io : mêmes dimensions, 89 cellules
 identiques, 1 non comparable (une image que l'export de référence désigne par un chemin local) et
 aucun écart. Ce qui n'est pas rendu à l'identique est dit, pas masqué : [docs/LIMITES.md](docs/LIMITES.md).
@@ -188,6 +190,68 @@ except d2i.ErreurLecture as erreur:
   installé ailleurs que depuis son clone, la désigner par `bibliotheque='…'`, ou par la variable
   d'environnement `DRAWIO2IMG_BIBLIOTHEQUE`.
 
+## Utiliser comme service HTTP
+
+Pour un programme qui n'est pas écrit en Python, ou qui tourne sur une autre machine, le même
+convertisseur se lance en service : on lui envoie le fichier, il renvoie l'image. Il est **éteint
+tant qu'on ne le lance pas**, et n'écoute par défaut que la machine elle-même.
+
+```bash
+drawio2img-service
+```
+
+```bash
+curl --data-binary @schema.drawio 'http://127.0.0.1:8765/convertir?format=svg' -o schema.svg
+```
+
+```bash
+curl --data-binary @schema.drawio 'http://127.0.0.1:8765/convertir?format=jpg&echelle=2' -o schema.jpg
+```
+
+```bash
+curl --data-binary @schema.drawio http://127.0.0.1:8765/rapport
+```
+
+| Route | Corps envoyé | Réponse |
+|---|---|---|
+| `GET /sante` | — | `{"etat": "ok"}` |
+| `POST /convertir` | le fichier draw.io | l'image. Paramètres, tous facultatifs : `format` (`svg` ou `jpg`), `page`, `echelle` (4 au plus), `qualite`, `texte`, `theme` — les valeurs de la commande. L'en-tête `X-D2I-Avertissements` compte ce qui n'est pas rendu comme draw.io |
+| `POST /rapport` | le fichier draw.io | le rapport JSON de toutes les pages : dimensions, avertissements, polices |
+
+Un refus est toujours un JSON `{"erreur": "…"}` : `400` demande mal formée, `401` jeton absent ou
+refusé, `403` appel non admis, `404` et `405` route ou méthode inconnue, `408` corps non reçu à
+temps, `411` et `413` taille non annoncée ou trop grande, `422` fichier illisible ou image trop
+grande, `500` défaut du programme (la conversion serait incomplète : rien n'est rendu), `503`
+service occupé, à réessayer.
+
+**L'ouvrir à d'autres machines** exige un jeton d'au moins 32 caractères, que chaque appelant
+présente. Il se lit dans un fichier ou dans la variable `DRAWIO2IMG_JETON`, jamais sur la ligne de
+commande :
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(32))" > jeton.txt
+```
+
+```bash
+drawio2img-service --adresse 0.0.0.0 --fichier-jeton jeton.txt
+```
+
+```bash
+curl -H "Authorization: Bearer $(cat jeton.txt)" --data-binary @schema.drawio 'http://SERVEUR:8765/convertir' -o schema.svg
+```
+
+- **Le service ne chiffre pas.** Hors de la machine, placez-le derrière un relais TLS (nginx,
+  Caddy…) : sans cela, le jeton et les schémas circulent en clair sur le réseau. Derrière un
+  relais, lancez-le tout de même avec un jeton : sans jeton, il ne répond qu'aux demandes adressées
+  à la machine elle-même. Gardez le fichier du jeton lisible de vous seul (`chmod 600 jeton.txt`).
+- Il ne convertit que le corps de la requête : aucun chemin de fichier ne vient du réseau, rien
+  n'est écrit sur disque, et le journal (une ligne par demande, sur la sortie d'erreur) ne cite ni
+  le contenu reçu ni le texte de la requête.
+- Il n'est pas fait pour être appelé depuis une page web : il refuse tout appel portant un en-tête
+  `Origin` et n'envoie aucun en-tête CORS.
+- Bornes : 16 Mo par fichier, 4 demandes à la fois (les conversions passent l'une après l'autre),
+  30 secondes pour envoyer une demande. Le détail : [docs/LIMITES.md](docs/LIMITES.md#service-http).
+
 ## En cas de souci
 
 | Ce que vous voyez | Ce qu'il faut faire |
@@ -196,6 +260,7 @@ except d2i.ErreurLecture as erreur:
 | une icône remplacée par un rectangle, avec « bibliothèque de formes absente » | `python outils/telecharger_bibliotheque.py` |
 | une icône remplacée par un rectangle, bibliothèque présente | forme que draw.io dessine en JavaScript, non portée : voir [docs/LIMITES.md](docs/LIMITES.md) |
 | un texte coupé autrement que dans draw.io | la police demandée manque sur la machine : le rapport (`NOM.rapport.json`, clé `polices`) dit laquelle l'a remplacée |
+| `écoute impossible` au lancement du service | le port est pris : en choisir un autre par `--port` |
 | `ERREUR interne` | un défaut du programme : ouvrir un ticket sur le dépôt avec la commande lancée et, si possible, le fichier |
 
 ## Comment ça marche
@@ -211,8 +276,8 @@ except d2i.ErreurLecture as erreur:
 4. **Deux écrivains** — l'un écrit le SVG (bibliothèque standard seule), l'autre peint le JPEG avec
    Pillow, suréchantillonné trois fois puis réduit, par bandes pour les grandes images.
 
-La ligne de commande (`drawio2img.py`) n'est qu'un habillage de `d2i.conversion`, que la
-bibliothèque expose.
+La ligne de commande (`drawio2img.py`) et le service HTTP (`drawio2img_service.py`) ne sont que
+deux habillages de `d2i.conversion`, que la bibliothèque expose.
 
 Le détail, module par module : [docs/FONCTIONNEMENT.md](docs/FONCTIONNEMENT.md).
 
@@ -220,6 +285,10 @@ Le détail, module par module : [docs/FONCTIONNEMENT.md](docs/FONCTIONNEMENT.md)
 
 - **Aucun réseau pendant une conversion.** Le code du convertisseur n'importe aucun module réseau ;
   un test le vérifie. Une image externe (`http://…`) n'est jamais chargée : elle est signalée.
+- **Le service HTTP est facultatif, et fermé par défaut.** Seul `drawio2img_service.py` écoute le
+  réseau, et seulement si on le lance. Sans jeton, il refuse d'écouter ailleurs que sur la boucle
+  locale ; il ne reçoit que des octets à convertir, jamais un chemin ; ses routes sont une table
+  fermée, et chaque refus est vérifié par un test.
 - **Un fichier `.drawio` est une donnée non fiable.** Les libellés HTML sont réduits à une liste
   blanche de balises, d'attributs et de CSS ; couleurs, polices, liens et chemins d'image sont
   filtrés ; nombres, profondeur d'imbrication et taille d'image sont bornés. Des fichiers hostiles

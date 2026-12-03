@@ -7,8 +7,9 @@ Bonnes pratiques valables pour tous les projets : `~/.claude/standards/` (routag
 
 ## Stack et état
 
-- **Quoi** : convertisseur local `.drawio` → SVG et JPEG, en ligne de commande. Python ≥ 3.10,
-  bibliothèque standard + Pillow. Ni serveur, ni base, ni déploiement : la « livraison » est le
+- **Quoi** : convertisseur local `.drawio` → SVG et JPEG : commande, bibliothèque (`import d2i`)
+  et service HTTP facultatif (`drawio2img-service`, éteint par défaut). Python ≥ 3.10, bibliothèque
+  standard + Pillow. Ni base, ni déploiement, ni service hébergé : la « livraison » est le
   dépôt lui-même (`philippe-tressard/drawio2svg-jpeg`, **privé** à sa création le 03/12/2026).
 - **Version** : `d2i/__init__.py` (`__version__`), affichée par `drawio2img --version` ;
   `CHANGELOG.md` suit.
@@ -21,7 +22,8 @@ Bonnes pratiques valables pour tous les projets : `~/.claude/standards/` (routag
 
 1. **Aucun réseau pendant une conversion.** `d2i/`, `comparaison/`, `drawio2img.py` et
    `comparer.py` n'importent aucun module réseau ni `subprocess` (test de tenue). Seul
-   `outils/telecharger_bibliotheque.py` télécharge, à l'installation.
+   `outils/telecharger_bibliotheque.py` télécharge, à l'installation ; seul
+   `drawio2img_service.py` écoute, et il n'ouvre lui-même aucune connexion.
 2. **Fidélité = port des sources.** Une règle de dessin se lit dans les sources de draw.io et de
    mxGraph (version et commits : `MENTIONS-TIERCES.md` §2) et se porte fonction par fonction, le
    nom de la source dans le commentaire, avec un témoin dans `tests/`. Jamais « à l'œil ».
@@ -45,5 +47,10 @@ Bonnes pratiques valables pour tous les projets : `~/.claude/standards/` (routag
    `import d2i` expose (`lire`, `lire_tout`, `convertir`). Rien dans `d2i/` n'affiche ni n'arrête le
    processus ; un défaut du programme se rapporte (`erreurs`), et remonte sous `DRAWIO2IMG_STRICT=1`,
    que les tests posent. L'exemple du README est exécuté par `tests/test_conversion.py`.
-8. **Commits** : auteur à l'adresse *noreply* de GitHub, posée dans la configuration locale du
+8. **Le service HTTP ne décide que de l'accès** (`standards/03` §2, §4, §9) : routes dans la table
+   fermée `ROUTES`, accès dans la seule `Service.autoriser`, jamais une chaîne de la requête vers
+   `d2i.lire` (des octets, ni chemin ni `bibliotheque`), ni dans un en-tête de réponse, ni dans le
+   journal. Sans jeton, pas d'écoute hors boucle locale. Toute route, tout refus et toute borne
+   ajoutés entrent dans `tests/test_service.py` avec le commit, et dans `docs/LIMITES.md`.
+9. **Commits** : auteur à l'adresse *noreply* de GitHub, posée dans la configuration locale du
    clone ; hooks armés par `git config core.hooksPath .githooks && git config pull.ff only`.

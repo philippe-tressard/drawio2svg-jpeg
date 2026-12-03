@@ -103,6 +103,16 @@ def _qualite(valeur) -> None:
         raise ValueError(f'qualite : « {valeur} » refusé — attendu : un entier de 1 à {QUALITE_MAX}')
 
 
+def verifier_reglages(*, texte: str = 'drawio', theme: str = 'adaptatif', echelle: float = 1.0,
+                      qualite: int = 92) -> None:
+    """Lève ValueError si un réglage de sortie est refusé — avant tout travail, pour qui veut
+    distinguer une demande mal formée d'un défaut de conversion."""
+    _parmi('texte', texte, TEXTES)
+    _parmi('theme', theme, THEMES)
+    _echelle(echelle)
+    _qualite(qualite)
+
+
 class Page:
     """Une page d'un fichier draw.io. Sa scène se calcule une fois, au premier rendu demandé ;
     le SVG et l'image en sont deux écritures."""
@@ -245,6 +255,15 @@ class Resultat:
                 'polices': self.polices}
 
 
+def decrire(pages, entree: str = '') -> Resultat:
+    """Le rapport de pages lues, sans rien écrire : dimensions, avertissements, erreurs, polices."""
+    pages = list(pages)
+    resultat = Resultat(entree, [PageEcrite(p.nom, p.largeur, p.hauteur, avertissements=p.avertissements,
+                                            erreurs=p.erreurs) for p in pages])
+    resultat.polices = _polices(pages[0]._mesureur) if pages else {}
+    return resultat
+
+
 def _formats(formats) -> tuple:
     """Formats demandés, depuis « svg,jpg » ou une suite de noms."""
     noms = formats.split(',') if isinstance(formats, str) else list(formats)
@@ -294,10 +313,7 @@ def convertir(entree, sortie='sortie', *, page: int = 1, toutes_les_pages: bool 
     """
     entree, sortie = os.fspath(entree), os.fspath(sortie)
     formats = _formats(formats)
-    _parmi('texte', texte, TEXTES)
-    _parmi('theme', theme, THEMES)
-    _echelle(echelle)
-    _qualite(qualite)
+    verifier_reglages(texte=texte, theme=theme, echelle=echelle, qualite=qualite)
     pages = lire_tout(entree, bibliotheque=bibliotheque) if toutes_les_pages else [
         lire(entree, page, bibliotheque=bibliotheque)]
     try:
@@ -305,10 +321,9 @@ def convertir(entree, sortie='sortie', *, page: int = 1, toutes_les_pages: bool 
     except OSError as e:
         raise ErreurSortie(f'dossier de sortie {sortie} : création impossible ({e.strerror or e})') from None
     base = os.path.join(sortie, _radical(entree))
-    resultat = Resultat(entree, [])
-    for rang, p in enumerate(pages, 1):
+    resultat = decrire(pages, entree)
+    for rang, (p, ecrite) in enumerate(zip(pages, resultat.pages), 1):
         base_page = f'{base}-{rang}' if toutes_les_pages else base
-        ecrite = PageEcrite(p.nom, p.largeur, p.hauteur, avertissements=p.avertissements, erreurs=p.erreurs)
         for nom, produire in (('svg', lambda: p.svg(texte, theme)), ('jpg', lambda: p.jpeg(echelle, qualite))):
             if nom not in formats:
                 continue
@@ -325,10 +340,9 @@ def convertir(entree, sortie='sortie', *, page: int = 1, toutes_les_pages: bool 
                 if mode_strict():
                     raise
                 ecrite.erreurs.append(f'{nom} non produit : erreur interne ({type(e).__name__} : {e})')
-        resultat.pages.append(ecrite)
         if suivi:
             suivi(ecrite)
-    resultat.polices = _polices(pages[0]._mesureur)
+    resultat.polices = _polices(pages[0]._mesureur)      # après les écritures : le texte natif en ajoute
     try:
         _ecrire(base + '.rapport.json', entree, json.dumps(resultat.en_dict(), ensure_ascii=False, indent=2) + '\n')
         resultat.rapport = base + '.rapport.json'

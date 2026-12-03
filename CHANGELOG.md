@@ -3,6 +3,15 @@
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le versionnement
 sémantique. La version est celle de `d2i/__init__.py`, que `drawio2img --version` affiche.
 
+## 1.1.0 — 2026-12-04
+
+- **Service HTTP local** (`drawio2img-service`) : un programme envoie un fichier draw.io et reçoit
+  le SVG, le JPEG ou le rapport JSON. Éteint par défaut, boucle locale seulement ; jeton exigé pour
+  l'ouvrir au réseau ; bornes propres (16 Mo, échelle 4, 25 millions de pixels, 4 demandes à la fois).
+- Vignettes, aperçu, guide de contribution et politique de sécurité ; installation du README
+  éprouvée sous Linux, macOS et Windows en intégration continue.
+- Le téléchargement de la bibliothèque de formes dit quoi faire quand il échoue (proxy, hors ligne).
+
 ## 1.0.0 — 2026-12-03
 
 Première version publiée.

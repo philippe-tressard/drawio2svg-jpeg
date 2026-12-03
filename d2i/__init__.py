@@ -5,7 +5,7 @@
 Depuis un autre programme : `d2i.lire`, `d2i.lire_tout` et `d2i.convertir` — voir `d2i.conversion`.
 """
 
-__version__ = '1.0.0'
+__version__ = '1.1.0'
 
 from .conversion import ErreurSortie, Page, PageEcrite, Resultat, convertir, lire, lire_tout  # noqa: E402
 from .modele import ErreurLecture  # noqa: E402

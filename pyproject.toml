@@ -28,12 +28,13 @@ dependencies = ["pillow>=11"]
 
 [project.scripts]
 drawio2img = "drawio2img:main"
+drawio2img-service = "drawio2img_service:main"
 
 [project.urls]
 Source = "https://github.com/philippe-tressard/drawio2svg-jpeg"
 
 [tool.setuptools]
-py-modules = ["drawio2img", "comparer"]
+py-modules = ["drawio2img", "drawio2img_service", "comparer"]
 packages = ["d2i", "comparaison"]
 
 [tool.setuptools.dynamic]

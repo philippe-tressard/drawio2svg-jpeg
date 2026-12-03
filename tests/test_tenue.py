@@ -19,7 +19,7 @@ from pathlib import Path
 from commun import RACINE, CasDeTest
 
 LIGNES_MAX = 500
-PERIMETRE = ('d2i', 'comparaison', 'drawio2img.py', 'comparer.py', 'outils', 'tests')
+PERIMETRE = ('d2i', 'comparaison', 'drawio2img.py', 'drawio2img_service.py', 'comparer.py', 'outils', 'tests')
 FACULTATIFS = ('outils',)                   # contrôlé s'il existe
 SANS_RESEAU = ('d2i', 'comparaison', 'drawio2img.py', 'comparer.py')
 MODULES_RESEAU = frozenset(('socket', 'urllib', 'http', 'ftplib', 'ssl', 'requests', 'subprocess'))

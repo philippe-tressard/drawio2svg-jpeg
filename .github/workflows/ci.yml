@@ -64,6 +64,7 @@ jobs:
       - name: La commande installée convertit un exemple
         run: |
           drawio2img --version
+          drawio2img-service --version
           drawio2img exemples/effets.drawio -o "$RUNNER_TEMP/sortie"
           test -s "$RUNNER_TEMP/sortie/effets.svg" && test -s "$RUNNER_TEMP/sortie/effets.jpg"
       # L'installation telle que le README la donne, dans un environnement neuf : ses commandes,

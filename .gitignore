@@ -21,6 +21,7 @@
 !/SECURITY.md
 !/pyproject.toml
 !/drawio2img.py
+!/drawio2img_service.py
 !/comparer.py
 !/d2i/
 !/comparaison/

@@ -20,6 +20,7 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from unittest import mock
 
 TESTS = Path(__file__).resolve().parent
 RACINE = TESTS.parent
@@ -39,6 +40,29 @@ from d2i.composition import VARIABLE_STRICTE     # noqa: E402 — après la mise
 # Sous les tests, un défaut du programme remonte au lieu d'être rattrapé par son filet de sécurité :
 # un test ne doit pas réussir sur une page à laquelle il manque une cellule.
 os.environ.setdefault(VARIABLE_STRICTE, '1')
+
+
+def sans_mode_strict():
+    """Contexte : le programme tel qu'un utilisateur le lance, son filet de sécurité actif."""
+    return mock.patch.dict(os.environ, {k: v for k, v in os.environ.items() if k != VARIABLE_STRICTE}, clear=True)
+
+
+def sommets_dessines(source) -> list:
+    """Identifiants des sommets visibles d'un diagramme : de quoi en désigner un comme fautif."""
+    import d2i
+    return [c.id for c in d2i.lire(source)._diagramme.par_id.values() if c.sommet and c.boite and c.visible]
+
+
+def sommet_fautif(fautive: str):
+    """Contexte : un défaut du programme simulé au dessin du sommet `fautive`."""
+    from d2i import composition
+    d_origine = composition.dessiner_sommet
+
+    def dessiner(c, journal):
+        if c.id == fautive:
+            raise RuntimeError('défaut simulé')
+        return d_origine(c, journal)
+    return mock.patch.object(composition, 'dessiner_sommet', dessiner)
 
 
 class Bilan:

@@ -72,10 +72,15 @@ def _executer() -> int:
     return 0 if resultat.complet else 2
 
 
-def main() -> int:
-    for flux in (sys.stdout, sys.stderr):       # une console qui n'a pas un caractère l'écrit « ? », sans arrêt
+def sorties_tolerantes() -> None:
+    """Une console qui n'a pas un caractère l'écrit « ? » au lieu d'arrêter le programme."""
+    for flux in (sys.stdout, sys.stderr):
         if hasattr(flux, 'reconfigure'):
             flux.reconfigure(errors='replace')
+
+
+def main() -> int:
+    sorties_tolerantes()
     try:
         return _executer()
     except KeyboardInterrupt:

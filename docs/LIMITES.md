@@ -41,5 +41,31 @@ contraire.
 | Nombres lus d'un fichier | ±10⁷ | ramenés à la borne |
 | SVG embarqué | 8 Mo, 20 000 formes, 200 000 segments | image non dessinée, signalée |
 
+## Service HTTP
+
+`drawio2img-service` ajoute ses propres bornes, plus basses que celles de la bibliothèque : ce n'est
+plus l'auteur du programme appelant qui choisit ce qui est envoyé.
+
+| Borne | Valeur | Au-delà |
+|---|---|---|
+| Fichier reçu | 16 Mo | refus `413`, avant d'en lire un octet |
+| `echelle` | 4 | refus `400` |
+| Surface d'un JPEG | 25 millions de pixels | refus `422` : réduire `echelle` |
+| Pages décrites par `/rapport` | 100 | refus `422` |
+| Demandes admises à la fois | 4 | refus `503`, à réessayer |
+| Connexions ouvertes à la fois | 32 | fermées sans réponse |
+| Envoi d'une demande | 30 secondes | refus `408` |
+
+- **Pas de chiffrement** : ni TLS, ni HTTP/2. Hors de la machine, un relais TLS devant le service.
+- **Une conversion à la fois** dans le processus, comme en bibliothèque : les demandes admises
+  attendent leur tour. Pour du débit, lancer plusieurs services derrière un répartiteur.
+- **Pas de délai sur la conversion elle-même** : une demande admise va à son terme, même si
+  l'appelant est parti. Les bornes ci-dessus limitent ce qu'elle peut coûter.
+- **Un jeton unique**, sans comptes ni droits par appelant ; le changer demande de relancer le service.
+- Une connexion par demande (pas de connexion gardée ouverte), et aucun appel depuis une page web.
+- Le journal porte l'adresse IP de l'appelant ; il va sur la sortie d'erreur, et le service ne
+  l'écrit nulle part : sa conservation est le choix de qui le lance.
+- Éprouvé par les tests sur la boucle locale ; pas sous charge, ni derrière un relais donné.
+
 Le temps de rendu d'un JPEG croît avec la surface et le nombre de formes translucides ou en
 dégradé : un SVG embarqué de 19 000 disques translucides demande une douzaine de secondes.

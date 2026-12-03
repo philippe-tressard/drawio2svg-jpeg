@@ -21,13 +21,12 @@ import xml.etree.ElementTree as ET
 import zlib
 from unittest import mock
 
-from commun import EXEMPLES, RACINE, CasDeTest, lancer_python
+from commun import EXEMPLES, RACINE, CasDeTest, lancer_python, sans_mode_strict, sommet_fautif, sommets_dessines
 
 import d2i
 from d2i import composition, conversion
 
 EFFETS = EXEMPLES / 'effets.drawio'
-SANS_STRICT = {k: v for k, v in os.environ.items() if k != composition.VARIABLE_STRICTE}
 
 
 def _bloc_png(nature: bytes, valeur: bytes) -> bytes:
@@ -152,23 +151,14 @@ class EnBibliotheque(CasDeTest):
 class FiletDeSecurite(CasDeTest):
     """Un défaut du programme ne doit ni emporter la page, ni passer inaperçu."""
 
-    def _sommet_fautif(self):
-        d_origine = composition.dessiner_sommet
-
-        def dessiner(c, journal):
-            if c.id == self.fautive:
-                raise RuntimeError('défaut simulé')
-            return d_origine(c, journal)
-        return mock.patch.object(composition, 'dessiner_sommet', dessiner)
-
     def setUp(self):
-        sommets = [c.id for c in d2i.lire(EFFETS)._diagramme.par_id.values() if c.sommet and c.boite and c.visible]
+        sommets = sommets_dessines(EFFETS)
         self.assertGreater(len(sommets), 3)
         self.fautive, self.saine = sommets[1], sommets[2]
 
     def test_une_cellule_fautive_laisse_les_autres_et_se_dit(self):
         dossier = self.dossier_temporaire()
-        with mock.patch.dict(os.environ, SANS_STRICT, clear=True), self._sommet_fautif():
+        with sans_mode_strict(), sommet_fautif(self.fautive):
             resultat = d2i.convertir(EFFETS, dossier)
         page = resultat.pages[0]
         self.assertFalse(resultat.complet)
@@ -180,14 +170,13 @@ class FiletDeSecurite(CasDeTest):
         self.assertEqual(len(page.fichiers), 2)
 
     def test_en_mode_strict_le_defaut_remonte(self):
-        with mock.patch.dict(os.environ, {composition.VARIABLE_STRICTE: '1'}), self._sommet_fautif():
+        with mock.patch.dict(os.environ, {composition.VARIABLE_STRICTE: '1'}), sommet_fautif(self.fautive):
             with self.assertRaises(RuntimeError):
                 d2i.lire(EFFETS).svg()
 
     def test_un_ecrivain_fautif_laisse_l_autre_sortie(self):
         dossier = self.dossier_temporaire()
-        with mock.patch.dict(os.environ, SANS_STRICT, clear=True), \
-                mock.patch.object(conversion, 'texte_svg', side_effect=RuntimeError('défaut simulé')):
+        with sans_mode_strict(), mock.patch.object(conversion, 'texte_svg', side_effect=RuntimeError('défaut simulé')):
             resultat = d2i.convertir(EFFETS, dossier)
         self.assertFalse(resultat.complet)
         self.assertEqual([os.path.basename(f) for f in resultat.pages[0].fichiers], ['effets.jpg'])

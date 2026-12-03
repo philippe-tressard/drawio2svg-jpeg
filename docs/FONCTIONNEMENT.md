@@ -91,8 +91,8 @@ segments ; image JPEG plafonnée à 65 535 pixels de côté et 400 millions de p
 
 ## 8. Enchaînement et filet de sécurité — `d2i/conversion.py`
 
-`conversion.py` enchaîne lecture, composition et écriture ; `drawio2img.py` (la commande) et
-`import d2i` (la bibliothèque) passent tous deux par lui. Il porte aussi ce qui évite qu'un défaut
+`conversion.py` enchaîne lecture, composition et écriture ; `drawio2img.py` (la commande),
+`import d2i` (la bibliothèque) et `drawio2img_service.py` (le service HTTP) passent tous par lui. Il porte aussi ce qui évite qu'un défaut
 du programme coûte toute une conversion :
 
 - une cellule que le programme ne sait pas dessiner est sautée, les autres sont dessinées, et la
@@ -103,9 +103,33 @@ du programme coûte toute une conversion :
 Les tests et l'intégration continue posent `DRAWIO2IMG_STRICT=1` : ces défauts y remontent au lieu
 d'être rapportés, pour qu'aucun ne passe pour un simple avertissement.
 
-## 9. Vérifier une conversion
+## 9. Service HTTP — `drawio2img_service.py`
+
+Un habillage de plus, hors de `d2i/` : c'est le seul module qui écoute le réseau, avec la seule
+bibliothèque standard (`http.server`). Il ne décide rien du dessin ; il décide **qui** est servi et
+**quoi** est admis, dans cet ordre :
+
+1. **La route** se cherche dans la table fermée `ROUTES` — chemin exact, méthode exacte.
+2. **L'accès** se décide en un seul endroit, `Service.autoriser` : aucun appel venu d'une page web
+   (en-tête `Origin`) ; sans jeton, seulement la boucle locale, en-tête `Host` compris (un site ne
+   peut pas se faire passer pour le service en changeant de nom) ; avec jeton, comparaison en temps
+   constant, pour toute route qui n'est pas publique. L'inconnu n'apprend pas quelles routes existent.
+3. **Les réglages** se lisent contre une liste fermée de paramètres, forme écrite puis bornes
+   (celles de `conversion.verifier_reglages`, plus le plafond d'échelle du service).
+4. **La taille** annoncée se juge sur les en-têtes, puis la demande **prend une place** (sinon
+   `503`), et alors seulement le corps est lu, dans un délai. « 100 Continue » ne part qu'ici.
+5. **La conversion** reçoit les octets du corps — jamais un chemin, jamais un dossier de
+   bibliothèque. Un dessin incomplet (`page.erreurs`) n'est pas rendu pour juste : `500`.
+
+Au démarrage, l'adresse d'écoute est résolue une fois et jugée sur son adresse IP : hors boucle
+locale sans jeton, le service ne démarre pas. Une réponse ne reprend aucun mot de la requête dans
+ses en-têtes ; le journal ne cite que la route de la table, le statut et la taille. Un défaut du
+programme donne `500` et une ligne de journal, jamais une trace d'exécution.
+
+## 10. Vérifier une conversion
 
 - `comparer.py` — compare à des exports faits par draw.io (voir le README).
 - `tests/` — les règles portées sont confrontées à des transcriptions de leurs sources, des
   fichiers hostiles sont convertis, et la tenue du dépôt est contrôlée (taille des fichiers,
-  duplication, absence de module réseau).
+  duplication, absence de module réseau) ; `tests/test_service.py` parcourt la table des routes
+  et chaque refus du service.
