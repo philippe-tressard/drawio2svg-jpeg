@@ -39,6 +39,8 @@ FICHIERS = ((WEBAPP + 'js/' + LOT, LOT),
             (WEBAPP + 'stencils/LICENSE', 'LICENCE-gabarits.txt'))
 TAILLE_MAX = 16 * 1024 * 1024       # octets acceptés par fichier (celle que le convertisseur accepte de lire)
 DELAI = 60                          # secondes
+SANS_RESEAU = ('  Le convertisseur fonctionne sans cette bibliothèque : une forme qui en vient est alors remplacée\n'
+               '  par un rectangle, avec un avertissement. Derrière un proxy, définir HTTPS_PROXY puis relancer.')
 _IMAGE = re.compile(r'img/[\w ./-]+\Z')
 DOSSIER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'bibliotheque')
 
@@ -124,7 +126,7 @@ def main() -> int:
         try:
             octets = telecharger(distant)
         except (urllib.error.URLError, OSError, ValueError) as e:
-            print(f'ÉCHEC : {distant} : {e}', file=sys.stderr)
+            print(f'ÉCHEC : {distant} : {e}\n{SANS_RESEAU}', file=sys.stderr)
             return 1
         if local == LOT and empreinte(octets) != EMPREINTE_LOT:
             print(f'ÉCHEC : {distant} : empreinte inattendue ({empreinte(octets)}), fichier non gardé', file=sys.stderr)
