@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: MIT
 #
 # Les contrôles du dépôt sur trois versions de Python, dont la plus ancienne admise avec
-# la plus ancienne version de Pillow admise. Actions épinglées par SHA, outils par version.
+# la plus ancienne version de Pillow admise, et sur les trois systèmes où le programme
+# s'installe. Actions épinglées par SHA, outils par version.
 name: CI
 on:
   push:
@@ -15,16 +16,28 @@ permissions:
 
 jobs:
   controles:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     strategy:
       fail-fast: false
       matrix:
         include:
-          - python: "3.10"
+          - os: ubuntu-latest
+            python: "3.10"
             pillow: "pillow==11.0.0"
-          - python: "3.12"
+          - os: ubuntu-latest
+            python: "3.12"
             pillow: "pillow"
-          - python: "3.14"
+          - os: ubuntu-latest
+            python: "3.14"
+            pillow: "pillow"
+          - os: windows-latest
+            python: "3.12"
+            pillow: "pillow"
+          - os: macos-latest
+            python: "3.12"
             pillow: "pillow"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -33,6 +46,7 @@ jobs:
           python-version: ${{ matrix.python }}
       # Le texte se mesure avec les polices de la machine : les mêmes à chaque passage.
       - name: Polices
+        if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-liberation fonts-dejavu-core
       - name: Dépendances
         run: |
