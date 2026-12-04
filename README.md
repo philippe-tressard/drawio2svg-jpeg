@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://github.com/philippe-tressard/drawio2svg-jpeg/actions/workflows/ci.yml"><img src="https://github.com/philippe-tressard/drawio2svg-jpeg/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
   <a href="#licences"><img src="https://img.shields.io/badge/licence-MIT%20%7C%20Apache--2.0-blue.svg" alt="Licence MIT ; ports de mxGraph et de draw.io sous Apache 2.0" /></a>
-  <a href="https://github.com/philippe-tressard/drawio2svg-jpeg/actions/workflows/ci.yml"><img src="https://img.shields.io/badge/REUSE-conforme-brightgreen.svg" alt="Conforme à REUSE : chaque fichier déclare son auteur et sa licence, l'intégration continue le vérifie" /></a>
+  <a href="https://api.reuse.software/info/github.com/philippe-tressard/drawio2svg-jpeg"><img src="https://api.reuse.software/badge/github.com/philippe-tressard/drawio2svg-jpeg" alt="État REUSE : chaque fichier déclare son auteur et sa licence, vérifié par le service de REUSE" /></a>
   <img src="https://img.shields.io/badge/python-3.10+-3776ab.svg" alt="Python 3.10 ou plus récent" />
   <img src="https://img.shields.io/badge/plateformes-Linux%20%7C%20macOS%20%7C%20Windows-lightgrey.svg" alt="Linux, macOS, Windows" />
   <img src="https://img.shields.io/badge/conversion-hors%20ligne-success.svg" alt="Aucune connexion réseau pendant une conversion" />
