@@ -7,10 +7,11 @@ La dernière version publiée, c'est-à-dire la branche `main`.
 ## Signaler une faille
 
 N'ouvrez pas de ticket public qui décrit la faille. Passez par le signalement privé de GitHub :
-onglet **Security** du dépôt, puis **Report a vulnerability**. Décrivez-y le fichier d'entrée qui
+onglet [**Security**](https://github.com/philippe-tressard/drawio2svg-jpeg/security) du dépôt, puis [**Report a vulnerability**](https://github.com/philippe-tressard/drawio2svg-jpeg/security/advisories/new)
+(connexion à GitHub nécessaire). Décrivez-y le fichier d'entrée qui
 déclenche le problème et ce que vous observez ; un fichier minimal vaut mieux qu'un schéma réel.
 
-Si ce bouton n'apparaît pas, ouvrez un ticket qui demande seulement un contact privé, sans rien
+Si ce bouton n'apparaît pas, [ouvrez un ticket](https://github.com/philippe-tressard/drawio2svg-jpeg/issues/new) qui demande seulement un contact privé, sans rien
 dire de la faille.
 
 ## Ce qui est une faille ici
