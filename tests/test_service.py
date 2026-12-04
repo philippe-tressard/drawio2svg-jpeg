@@ -220,10 +220,12 @@ class CeQueLeServiceRefuse(CasDeService):
     def test_les_requetes_que_http_ne_comprend_pas(self):
         service = self.service()
         for envoi, statut in ((f'INFUSER /sante HTTP/1.1\r\nHost: HOTE\r\n\r\n', 501),
-                              (f'GET /sante {MARQUE}\r\n\r\n', 400), ('GET /sante HTTP/9.9\r\nHost: HOTE\r\n\r\n', 505)):
+                              (f'GET /sante {MARQUE}\r\n\r\n', 400), ('GET /sante HTTP/9.9\r\nHost: HOTE\r\n\r\n', 505),
+                              ('GET /sante\r\nHost: HOTE\r\n\r\n', 505), ('POST /convertir\r\n\r\n', 400)):
             with self.subTest(envoi[:20]):
                 reponse = self.brut(service, envoi)
-                self.assertEqual(statut_brut(reponse), statut)
+                self.assertEqual(statut_brut(reponse), statut)      # une ligne de statut, quelle que soit la version de Python
+                self.assertIn(b'\r\nX-Content-Type-Options: nosniff\r\n', reponse)
                 self.assertIn(b'"erreur"', reponse)
                 self.assertNotIn(MARQUE.encode(), reponse)
 

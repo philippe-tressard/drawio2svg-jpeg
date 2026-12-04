@@ -221,8 +221,8 @@ curl --data-binary @schema.drawio http://127.0.0.1:8765/rapport
 Un refus est toujours un JSON `{"erreur": "…"}` : `400` demande mal formée, `401` jeton absent ou
 refusé, `403` appel non admis, `404` et `405` route ou méthode inconnue, `408` corps non reçu à
 temps, `411` et `413` taille non annoncée ou trop grande, `422` fichier illisible ou image trop
-grande, `500` défaut du programme (la conversion serait incomplète : rien n'est rendu), `503`
-service occupé, à réessayer.
+grande, `500` défaut du programme (la conversion serait incomplète : rien n'est rendu), `501` et
+`505` verbe ou version de HTTP que le service ne parle pas, `503` service occupé, à réessayer.
 
 **L'ouvrir à d'autres machines** exige un jeton d'au moins 32 caractères, que chaque appelant
 présente. Il se lit dans un fichier ou dans la variable `DRAWIO2IMG_JETON`, jamais sur la ligne de

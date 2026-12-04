@@ -62,6 +62,7 @@ plus l'auteur du programme appelant qui choisit ce qui est envoyé.
 | Envoi d'une demande | 30 secondes | refus `408` |
 
 - **Pas de chiffrement** : ni TLS, ni HTTP/2. Hors de la machine, un relais TLS devant le service.
+- **HTTP/1.0 et 1.1 seulement** : une demande sans version (HTTP/0.9) est refusée, `505`.
 - **Une conversion à la fois** dans le processus, comme en bibliothèque : les demandes admises
   attendent leur tour. Pour du débit, lancer plusieurs services derrière un répartiteur.
 - **Pas de délai sur la conversion elle-même** : une demande admise va à son terme, même si
@@ -88,8 +89,9 @@ reste proportionnel à ce que le fichier contient. Mesuré sur un portable de 20
 - une page au plafond de texte : 6 secondes et 150 Mo en SVG, 45 secondes et 430 Mo en JPEG ;
 - les sauts de ligne : 7 secondes, plafond atteint ;
 - des formes ombrées, translucides et en dégradé, en JPEG : 2,5 millisecondes pièce (4 000 formes,
-  11 secondes et 400 Mo) — donc plusieurs minutes pour les 100 000 cellules que le plafond de
-  balises admet. C'est le coût le plus élevé relevé, et il n'a pas de plafond propre.
+  11 secondes et 400 Mo) — donc plusieurs minutes pour un fichier au plafond de balises, qui
+  admet un peu moins de 100 000 cellules. C'est le coût le plus élevé relevé, et il n'a pas de
+  plafond propre.
 
 Ce sont des ordres de grandeur, pas des garanties : ils dépendent de la machine.
 

@@ -317,9 +317,20 @@ class Gestionnaire(BaseHTTPRequestHandler):
     def handle_expect_100(self) -> bool:
         return True         # « 100 Continue » ne part qu'une fois la demande admise : voir _corps
 
+    def parse_request(self) -> bool:
+        """HTTP/0.9 (« GET /chemin », sans version) n'a ni statut ni en-têtes : ni refus lisible, ni
+        en-têtes de sécurité. Le service ne le parle pas."""
+        admise = super().parse_request()
+        if admise and self.request_version == 'HTTP/0.9':
+            self.send_error(505)
+            return False
+        return admise
+
     def send_error(self, code, message=None, explain=None) -> None:
         """Les refus que http.server prononce seul (requête illisible, verbe inconnu) prennent la
         forme des nôtres : du JSON, sans reprendre un mot de la requête."""
+        if self.request_version == 'HTTP/0.9':      # avant Python 3.14, une première ligne illisible reste notée
+            self.request_version = 'HTTP/1.0'       # 0.9, et la réponse partirait sans statut ni en-têtes
         self._envoyer(_refus_en_reponse(Refus(code, 'requête refusée')))
         self._laisser_lire()
 
