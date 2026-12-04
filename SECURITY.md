@@ -6,9 +6,12 @@ La dernière version publiée, c'est-à-dire la branche `main`.
 
 ## Signaler une faille
 
-N'ouvrez pas de ticket public. Passez par le signalement privé de GitHub : onglet **Security** du
-dépôt, puis **Report a vulnerability**. Décrivez le fichier d'entrée qui déclenche le problème et ce
-que vous observez ; un fichier minimal vaut mieux qu'un schéma réel.
+N'ouvrez pas de ticket public qui décrit la faille. Passez par le signalement privé de GitHub :
+onglet **Security** du dépôt, puis **Report a vulnerability**. Décrivez-y le fichier d'entrée qui
+déclenche le problème et ce que vous observez ; un fichier minimal vaut mieux qu'un schéma réel.
+
+Si ce bouton n'apparaît pas, ouvrez un ticket qui demande seulement un contact privé, sans rien
+dire de la faille.
 
 ## Ce qui est une faille ici
 
