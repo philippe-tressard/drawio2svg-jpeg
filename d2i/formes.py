@@ -7,12 +7,12 @@ from __future__ import annotations
 
 import base64
 import binascii
-import urllib.parse
 
 from . import formes_base, formes_couloir, formes_diverses, formes_flux, formes_uml, formes_volumes
 from .effets import boite_de_dessin, habiller
 from .formes_outils import ELEMENTAIRES, Canevas, avant_plan_rectangle, fond_rectangle
 from .gabarits import bibliotheque
+from .modele import sans_pourcents, tranches
 from .scene import Forme, Groupe, ImageScene, chemin, rect
 from .styles import Style
 
@@ -40,7 +40,9 @@ def donnees_image(uri: str) -> tuple:
     entete, _, corps = uri.partition(',')
     mime = entete[5:].split(';')[0].lower()
     try:
-        return base64.b64decode(urllib.parse.unquote(corps), validate=True), mime
+        if '%' in corps:        # par morceaux : d'un bloc, le décodage coûterait vingt fois la taille de l'image
+            corps = b''.join(sans_pourcents(tranches(corps.encode('utf-8'))))
+        return base64.b64decode(corps, validate=True), mime
     except (binascii.Error, ValueError):
         return None, mime
 

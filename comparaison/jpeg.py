@@ -73,7 +73,7 @@ def mesurer(a, b) -> dict:
 def comparer_jpeg(obtenu: str, reference: str, carte: str | None = None) -> dict:
     """Mesures, ou {'inconnu': raison} quand la comparaison ne peut pas se faire."""
     try:
-        a, b = Image.open(reference).convert('RGB'), Image.open(obtenu).convert('RGB')
+        a, b = (Image.open(chemin, formats=('JPEG', 'PNG')).convert('RGB') for chemin in (reference, obtenu))
     except OSError as e:
         return {'inconnu': f'image illisible : {e}'}
     if a.size != b.size:

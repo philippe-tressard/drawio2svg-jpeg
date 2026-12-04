@@ -152,15 +152,21 @@ class _Rendu:
             self._image_vectorielle(e)
             return
         Image.init()
+        raison = None               # un texte à nous : celui de Pillow cite une adresse mémoire, qui change à chaque fois
         try:
             with warnings.catch_warnings():     # la taille se juge ci-dessous : pas d'avertissement de Pillow sur la console
                 warnings.simplefilter('ignore', Image.DecompressionBombWarning)
                 source = Image.open(io.BytesIO(e.donnees), formats=[f for f in FORMATS_IMAGE if f in Image.OPEN])
             if source.width * source.height > PIXELS_IMAGE_MAX:
-                raise ValueError(f'{source.width} × {source.height} pixels, plus de {PIXELS_IMAGE_MAX // 10 ** 6} millions')
-            source = source.convert('RGBA')
-        except (OSError, ValueError, Image.DecompressionBombError) as erreur:
-            self.journal.avertir(f'image {e.mime[:40]} non dessinée dans le JPEG : {erreur}')
+                raison = f'{source.width} × {source.height} pixels, plus de {PIXELS_IMAGE_MAX // 10 ** 6} millions'
+            else:
+                source = source.convert('RGBA')
+        except Image.DecompressionBombError:
+            raison = f'plus de {PIXELS_IMAGE_MAX // 10 ** 6} millions de pixels'
+        except (OSError, ValueError):
+            raison = f'contenu illisible, ou d\'un autre format que {", ".join(FORMATS_IMAGE)}'
+        if raison:
+            self.journal.avertir(f'image {e.mime[:40]} non dessinée dans le JPEG : {raison}')
             return
         x, y, l, h = e.x, e.y, e.l, e.h
         if e.proportions:           # ajustée dans la boîte et centrée, sans déformation

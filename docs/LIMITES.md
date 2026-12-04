@@ -66,8 +66,9 @@ plus l'auteur du programme appelant qui choisit ce qui est envoyé.
   attendent leur tour. Pour du débit, lancer plusieurs services derrière un répartiteur.
 - **Pas de délai sur la conversion elle-même** : une demande admise va à son terme, même si
   l'appelant est parti. Les bornes de la lecture (plus haut) limitent ce qu'elle peut coûter, sans
-  le rendre négligeable : au pire mesuré, une page occupe la conversion 45 secondes et 430 Mo, et
-  les autres demandes attendent ; `/rapport`, qui calcule toutes les pages, peut demander plus.
+  le rendre négligeable : une page chargée de texte occupe la conversion 45 secondes en JPEG, un
+  fichier de dizaines de milliers de formes à effets plusieurs minutes, et les autres demandes
+  attendent pendant ce temps. Compter jusqu'à 500 Mo de mémoire par demande admise.
 - Les 30 secondes valent pour le corps entier ; pour la ligne de requête et les en-têtes, c'est
   le délai de chaque lecture.
 - **Un jeton unique**, sans comptes ni droits par appelant ; le changer demande de relancer le service.
@@ -78,11 +79,19 @@ plus l'auteur du programme appelant qui choisit ce qui est envoyé.
   l'écrit nulle part : sa conservation est le choix de qui le lance.
 - Éprouvé par les tests sur la boucle locale ; pas sous charge, ni derrière un relais donné.
 
-Ces bornes tiennent ce qu'un fichier construit pour nuire peut coûter. Mesuré sur un portable de
-2026, pour une page : un fichier de 300 Ko fait pour se déployer en 240 Mo est refusé en une
-seconde, sous 130 Mo de mémoire ; une page au plafond de texte demande 6 secondes et 150 Mo en SVG,
-45 secondes et 430 Mo en JPEG ; les sauts de ligne, 7 secondes au plus ; 88 000 cellules, 2 secondes
-et 360 Mo. Ce sont des ordres de grandeur, pas des garanties : ils dépendent de la machine.
+Ces bornes tiennent la mémoire qu'un fichier construit pour nuire peut coûter ; le temps, lui,
+reste proportionnel à ce que le fichier contient. Mesuré sur un portable de 2026, pour une page :
+
+- un fichier de 300 Ko fait pour se déployer en 240 Mo : refusé en une seconde, sous 130 Mo ;
+- une image de 16 Mo encodée pour coûter cher à décoder : moins d'une seconde, 460 Mo ;
+- 88 000 cellules nues : 2 secondes et 360 Mo en SVG ;
+- une page au plafond de texte : 6 secondes et 150 Mo en SVG, 45 secondes et 430 Mo en JPEG ;
+- les sauts de ligne : 7 secondes, plafond atteint ;
+- des formes ombrées, translucides et en dégradé, en JPEG : 2,5 millisecondes pièce (4 000 formes,
+  11 secondes et 400 Mo) — donc plusieurs minutes pour les 100 000 cellules que le plafond de
+  balises admet. C'est le coût le plus élevé relevé, et il n'a pas de plafond propre.
+
+Ce sont des ordres de grandeur, pas des garanties : ils dépendent de la machine.
 
 Le temps de rendu d'un JPEG croît avec la surface et le nombre de formes translucides ou en
 dégradé : un SVG embarqué de 19 000 disques translucides demande une douzaine de secondes.

@@ -72,7 +72,7 @@ class LectureParMorceaux(CasDeTest):
             with mock.patch.object(modele, 'MORCEAU', morceau):
                 for texte in textes:
                     with self.subTest(morceau=morceau, texte=texte[:12]):
-                        self.assertEqual(b''.join(modele._sans_pourcents(modele._tranches(texte))),
+                        self.assertEqual(b''.join(modele.sans_pourcents(modele.tranches(texte))),
                                          urllib.parse.unquote_to_bytes(texte))
 
 
@@ -92,6 +92,16 @@ class BudgetDeLecture(CasDeTest):
             self.assertEqual(d2i.lire(fichier(page, page, page), 3, nom='essai').nom, 'P3')     # une page : dans le budget
             with self.assertRaisesRegex(d2i.ErreurLecture, 'essai : contenu de plus de'):
                 d2i.lire_tout(fichier(page, page, page), nom='essai')
+
+    def test_une_image_encodee_en_url_se_lit_par_morceaux(self):
+        attendu = d2i.lire(image_embarquee(png(8))).image().tobytes()
+        encodee = fichier(modele_xml(1, '<mxCell id="i" value="" style="shape=image;image=data:image/png,'
+                                        + urllib.parse.quote(base64.b64encode(png(8)).decode('ascii'), safe='')
+                                        + ';" vertex="1" parent="1"><mxGeometry width="40" height="40" as="geometry"/></mxCell>'))
+        for morceau in (1, 5, 1 << 20):
+            with self.subTest(morceau), mock.patch.object(modele, 'MORCEAU', morceau):
+                page = d2i.lire(encodee)
+                self.assertEqual((page.image().tobytes(), page.avertissements), (attendu, []))
 
     def test_les_balises_se_comptent_pendant_l_analyse(self):
         for nom, contenu in (('clair', modele_xml(40)), ('compressé', comprime(modele_xml(40)))):
@@ -159,7 +169,7 @@ class ImagesEmbarquees(CasDeTest):
             with self.subTest(mime[:30]):
                 page = d2i.lire(image_embarquee(ppm, mime))
                 page.image()
-                refus = [a for a in page.avertissements if 'non dessinée' in a]
-                self.assertEqual(len(refus), 1)
-                self.assertLess(len(refus[0]), 160)
+                self.assertEqual([a for a in page.avertissements if 'non dessinée' in a],
+                                 [f'image {mime[:40]} non dessinée dans le JPEG : contenu illisible, ou d\'un autre format '
+                                  'que PNG, JPEG, GIF, WEBP, BMP'])
         self.assertEqual([a for a in d2i.lire(image_embarquee(png(8))).avertissements if 'non dessinée' in a], [])

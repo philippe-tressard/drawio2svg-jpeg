@@ -10,6 +10,7 @@ de draw.io qui en embarquent une copie : .drawio.svg et .drawio.png.
 from __future__ import annotations
 
 import base64
+import itertools
 import os
 import re
 import urllib.parse
@@ -211,7 +212,7 @@ class _Budget:
             raise ErreurLecture(f'plus de {BALISES_MAX} balises XML')
 
 
-def _tranches(octets: bytes):
+def tranches(octets: bytes):
     return (octets[i:i + MORCEAU] for i in range(0, len(octets), MORCEAU))
 
 
@@ -228,7 +229,7 @@ def _degonfler(donnees: bytes, bits: int, budget: _Budget):
     yield reste
 
 
-def _sans_pourcents(morceaux):
+def sans_pourcents(morceaux):
     """Décode l'encodage d'URL morceau par morceau ; un « %XX » à cheval sur deux morceaux attend la
     suite. D'un seul bloc, urllib dresse une liste d'un élément par « % » : vingt fois la taille du texte."""
     retenue = b''
@@ -243,22 +244,26 @@ def _sans_pourcents(morceaux):
 def _analyser(morceaux, budget: _Budget):
     """Racine XML d'un flux d'octets ; les balises se comptent au budget pendant l'analyse, pas après."""
     lecteur, racine = ET.XMLPullParser(('start',)), None
-    for morceau in morceaux:
-        lecteur.feed(morceau)
+    for morceau in itertools.chain(morceaux, (None,)):
+        if morceau is None:
+            lecteur.close()     # lève ParseError si le document est vide ou inachevé ; Expat peut n'analyser
+        else:                   # les derniers octets qu'ici : les balises se relèvent donc encore après
+            lecteur.feed(morceau)
         nombre = 0
         for _, element in lecteur.read_events():
             nombre += 1
             if racine is None:
                 racine = element
         budget.balises_lues(nombre)
-    lecteur.close()             # lève ParseError si le document est vide ou inachevé
+    if racine is None:
+        raise ErreurLecture('aucune balise XML')
     return racine
 
 
 def _decompresser(texte: str, budget: _Budget):
     """Diagramme compressé : base64 → deflate brut → encodage d'URL → XML, sans jamais tout tenir d'un bloc."""
     try:
-        return _analyser(_sans_pourcents(_degonfler(base64.b64decode(texte), -15, budget)), budget)
+        return _analyser(sans_pourcents(_degonfler(base64.b64decode(texte), -15, budget)), budget)
     except (ValueError, zlib.error, ET.ParseError) as e:
         raise ErreurLecture(f'diagramme compressé illisible : {e}') from e
 
@@ -278,7 +283,7 @@ def _diagramme_du_png(octets: bytes, budget: _Budget) -> bytes | None:
                 except zlib.error:
                     valeur = b''.join(_degonfler(valeur[1:], -15, budget))
                 valeur = valeur.replace(b'+', b' ')
-            return b''.join(_sans_pourcents(_tranches(valeur))) if valeur.startswith(b'%') else valeur
+            return b''.join(sans_pourcents(tranches(valeur))) if valeur.startswith(b'%') else valeur
         pos += 12 + longueur
     return None
 
@@ -310,11 +315,11 @@ def _racine(octets: bytes, nom: str, budget: _Budget):
             octets = _diagramme_du_png(octets, budget)
             if octets is None:
                 raise ErreurLecture(f'{nom} : image PNG {SANS_DIAGRAMME}')
-        racine = _analyser(_tranches(octets), budget)
+        racine = _analyser(tranches(octets), budget)
         if racine.tag.rpartition('}')[2] == 'svg':      # le diagramme est dans l'attribut « content »
             if not racine.get('content'):
                 raise ErreurLecture(f'{nom} : image SVG {SANS_DIAGRAMME}')
-            racine = _analyser(_tranches(racine.get('content').encode('utf-8')), budget)
+            racine = _analyser(tranches(racine.get('content').encode('utf-8')), budget)
     except ET.ParseError as e:
         raise ErreurLecture(f'{nom} : ce n\'est pas un fichier draw.io (XML illisible, ligne {e.position[0]}, '
                             f'colonne {e.position[1]})') from None
