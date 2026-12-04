@@ -21,6 +21,7 @@ import argparse
 import hashlib
 import os
 import re
+import ssl
 import sys
 import urllib.error
 import urllib.request
@@ -39,8 +40,12 @@ FICHIERS = ((WEBAPP + 'js/' + LOT, LOT),
             (WEBAPP + 'stencils/LICENSE', 'LICENCE-gabarits.txt'))
 TAILLE_MAX = 16 * 1024 * 1024       # octets acceptés par fichier (celle que le convertisseur accepte de lire)
 DELAI = 60                          # secondes
-SANS_RESEAU = ('  Le convertisseur fonctionne sans cette bibliothèque : une forme qui en vient est alors remplacée\n'
-               '  par un rectangle, avec un avertissement. Derrière un proxy, définir HTTPS_PROXY puis relancer.')
+SANS_BIBLIOTHEQUE = ('  Le convertisseur fonctionne sans cette bibliothèque : une forme qui en vient est alors\n'
+                     '  remplacée par un rectangle, avec un avertissement.')
+CONSEIL_RESEAU = '  Derrière un proxy, définir HTTPS_PROXY puis relancer.'
+CONSEIL_CERTIFICAT = ('  Le certificat reçu n\'a pas pu être vérifié. Sur un réseau d\'entreprise qui inspecte le trafic,\n'
+                      '  l\'autorité du proxy doit être installée sur le poste ; à défaut, copier bibliotheque/ depuis\n'
+                      '  un poste où le téléchargement a réussi, puis lancer ce script avec --verifier.')
 _IMAGE = re.compile(r'img/[\w ./-]+\Z')
 DOSSIER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'bibliotheque')
 
@@ -56,8 +61,25 @@ def empreinte(octets: bytes) -> str:
     return hashlib.sha256(octets).hexdigest()
 
 
+def contexte_tls() -> ssl.SSLContext:
+    """Vérification complète du certificat (chaîne de confiance, nom d'hôte), sans le contrôle
+    « strict » que Python ajoute par défaut depuis la 3.13. Les proxys d'entreprise qui réémettent
+    les certificats omettent souvent un champ qu'il exige (Authority Key Identifier), et la connexion
+    échouait. C'est la vérification de Python 3.10 à 3.12. Le lot reste contrôlé par son empreinte."""
+    contexte = ssl.create_default_context()
+    contexte.verify_flags &= ~ssl.VERIFY_X509_STRICT
+    return contexte
+
+
+def conseil(erreur: BaseException) -> str:
+    """Ce que l'utilisateur peut faire après un échec du téléchargement."""
+    cause = getattr(erreur, 'reason', erreur)       # une URLError porte l'erreur TLS dans « reason »
+    aide = CONSEIL_CERTIFICAT if isinstance(cause, ssl.SSLCertVerificationError) else CONSEIL_RESEAU
+    return f'{SANS_BIBLIOTHEQUE}\n{aide}'
+
+
 def telecharger(chemin_distant: str) -> bytes:
-    ouvreur = urllib.request.build_opener(_SansRedirection)
+    ouvreur = urllib.request.build_opener(_SansRedirection, urllib.request.HTTPSHandler(context=contexte_tls()))
     with ouvreur.open(ORIGINE + chemin_distant, timeout=DELAI) as reponse:
         octets = reponse.read(TAILLE_MAX + 1)
     if len(octets) > TAILLE_MAX:
@@ -126,7 +148,7 @@ def main() -> int:
         try:
             octets = telecharger(distant)
         except (urllib.error.URLError, OSError, ValueError) as e:
-            print(f'ÉCHEC : {distant} : {e}\n{SANS_RESEAU}', file=sys.stderr)
+            print(f'ÉCHEC : {distant} : {e}\n{conseil(e)}', file=sys.stderr)
             return 1
         if local == LOT and empreinte(octets) != EMPREINTE_LOT:
             print(f'ÉCHEC : {distant} : empreinte inattendue ({empreinte(octets)}), fichier non gardé', file=sys.stderr)

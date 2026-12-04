@@ -3,6 +3,16 @@
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le versionnement
 sémantique. La version est celle de `d2i/__init__.py`, que `drawio2img --version` affiche.
 
+## Non publié
+
+- **Téléchargement de la bibliothèque derrière un proxy d'entreprise** : avec Python 3.13 et
+  suivants, il échouait sur « Missing Authority Key Identifier » quand le proxy réémet les
+  certificats. Le script vérifie désormais les certificats comme Python 3.10 à 3.12 : chaîne de
+  confiance et nom d'hôte toujours exigés, sans le contrôle « strict » ajouté en 3.13. C'est un
+  assouplissement délibéré de la vérification TLS ; le lot de gabarits reste contrôlé par son
+  empreinte SHA-256. Après un refus de certificat, le message ne conseille plus `HTTPS_PROXY`
+  mais d'installer l'autorité du proxy, ou de copier `bibliotheque/` depuis un autre poste.
+
 ## 1.1.0 — 2026-12-04
 
 - **Service HTTP local** (`drawio2img-service`) : un programme envoie un fichier draw.io et reçoit
