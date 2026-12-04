@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+# SPDX-License-Identifier: MIT
+name: Demande d'évolution
+description: Une fonction qui manque, ou un usage que l'outil ne permet pas encore
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ⚠️ **Ne joignez jamais un schéma confidentiel.** Une faille de sécurité ne se signale pas ici : voir `SECURITY.md`.
+        Décrivez le besoin plutôt que la solution : la décision d'ajouter une fonction revient au mainteneur, qui répond dans le ticket.
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Ce que vous voulez faire
+      description: Le besoin, dans vos mots — par exemple « convertir tout un dossier d'un coup », « obtenir aussi un PNG ».
+    validations:
+      required: true
+  - type: textarea
+    id: aujourdhui
+    attributes:
+      label: Comment vous faites aujourd'hui
+      description: Le contournement actuel, s'il y en a un, et ce qu'il vous coûte.
+  - type: textarea
+    id: exemple
+    attributes:
+      label: Exemple d'usage
+      description: La commande, l'appel de bibliothèque ou la demande au service que vous aimeriez écrire, et ce qu'elle produirait.
+      render: text
+  - type: dropdown
+    id: usage
+    attributes:
+      label: Par quelle voie utilisez-vous l'outil ?
+      multiple: true
+      options:
+        - Commande (drawio2img)
+        - Bibliothèque (import d2i)
+        - Service HTTP (drawio2img-service)
