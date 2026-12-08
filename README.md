@@ -40,6 +40,33 @@ d'architecture réel de 90 cellules, comparé à l'export de draw.io : mêmes di
 identiques, 1 non comparable (une image que l'export de référence désigne par un chemin local) et
 aucun écart. Ce qui n'est pas rendu à l'identique est dit, pas masqué : [docs/LIMITES.md](docs/LIMITES.md).
 
+## draw.io ou ce programme ?
+
+draw.io exporte lui-même en SVG, PNG, JPEG et PDF : par le menu *Fichier › Exporter en*, ou en
+ligne de commande avec [draw.io Desktop](https://github.com/jgraph/drawio-desktop)
+(`drawio --export --format svg …`). C'est l'éditeur lui-même, avec son navigateur embarqué, qui
+dessine le schéma : le rendu est exact par construction. Ce programme répond à un autre besoin :
+convertir là où draw.io ne s'installe pas, ou depuis un autre programme.
+
+| | Export de draw.io | drawio2svg-jpeg |
+|---|---|---|
+| **Fidélité** | exacte : le moteur de l'éditeur | très proche ; le texte est mis en page avec les polices de la machine, et sa coupure peut différer |
+| **Couverture** | tout : croquis, formules, formes écrites en JavaScript | sauf ce que liste [docs/LIMITES.md](docs/LIMITES.md) : croquis, formules, une partie des formes ArchiMate, Cisco ou Kubernetes (remplacées par un rectangle, avec un avertissement), `sequenceEdgeStyle` |
+| **Formats** | SVG, PNG, JPEG, PDF | SVG et JPEG |
+| **Installation** | l'application de bureau, sur chaque poste | Python et Pillow, plus la bibliothèque de formes (4 Mo, téléchargée une fois) |
+| **Serveur, CI, poste verrouillé** | demande un affichage, réel ou virtuel, pour son navigateur | tourne tel quel ; éprouvé sous Linux, macOS et Windows |
+| **Appel** | une application à lancer à chaque export | démarrage immédiat ; 88 000 cellules en 2 secondes en SVG |
+| **Intégration** | ligne de commande | ligne de commande, bibliothèque Python, service HTTP, rapport JSON des écarts |
+| **Fichiers venus d'ailleurs** | ouverts par un navigateur complet | lus sous bornes de mémoire, de taille et de temps, sans connexion réseau ; éprouvé sur des fichiers construits pour nuire |
+| **SVG hors navigateur** | libellés HTML (`foreignObject`), que certains logiciels n'affichent pas | `--texte natif` écrit des `<text>` que tout lecteur de SVG affiche |
+| **Évolution** | suit draw.io, maintenu par son éditeur | un portage : une nouveauté de draw.io n'y entre que si on l'y ajoute ; porté des sources de draw.io 32.8.0 |
+| **Licence** | Apache 2.0 | MIT ; la bibliothèque de formes garde celle de draw.io |
+
+**En bref :** si draw.io Desktop peut être installé et qu'il faut un rendu parfait ou un PDF,
+son export suffit. Pour un poste où rien ne s'installe, une CI, un serveur, un programme Python,
+des fichiers reçus de l'extérieur ou un SVG à ouvrir hors d'un navigateur, ce programme est fait
+pour cela.
+
 ## Installation
 
 Il faut **Python 3.10 ou plus récent** et `git`. Une seule dépendance : [Pillow](https://python-pillow.org),
