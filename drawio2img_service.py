@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Service HTTP de conversion : un programme envoie un fichier draw.io, il reçoit l'image.
 
     drawio2img-service                          # écoute 127.0.0.1:8765, cette machine seulement

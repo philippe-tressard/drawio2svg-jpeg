@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Fichiers .drawio hostiles : la conversion ne doit ni planter, ni écrire dans le SVG une ressource
 externe, un script ou un nombre non fini. Le convertisseur est lancé comme le ferait un utilisateur,
 dans un processus à part, avec les libellés « drawio » puis « natif ».

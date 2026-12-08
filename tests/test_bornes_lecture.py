@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Bornes de la lecture : ce qu'un petit fichier peut faire décompresser, analyser et décoder.
 
 Un fichier de quelques kilo-octets ne doit pas coûter des gigaoctets : la décompression et l'analyse

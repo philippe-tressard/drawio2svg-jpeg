@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 # SPDX-FileCopyrightText: 2006-2015 JGraph Ltd, Gaudenz Alder (mxGraph)
 # SPDX-FileCopyrightText: 2006-2026 JGraph Holdings Ltd, draw.io AG (draw.io)
-# SPDX-License-Identifier: MIT AND Apache-2.0
+# SPDX-License-Identifier: Apache-2.0
 """Lot de gabarits de draw.io (`stencils.min.js`) : lecture, décodage, fichiers d'un gabarit.
 
 Le lot associe à chaque fichier de gabarits (« aws4.xml », « ios7/icons.xml »…) un texte

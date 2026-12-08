@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Peinture des SVG embarqués : couleurs, propriétés héritées, dégradés.
 
 Une peinture lue vaut None (rien), COURANTE (`currentColor`), ('#rrggbb', opacité) ou une

@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/philippe-tressard/drawio2svg-jpeg/actions/workflows/ci.yml"><img src="https://github.com/philippe-tressard/drawio2svg-jpeg/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
-  <a href="#licences"><img src="https://img.shields.io/badge/licence-MIT%20%7C%20Apache--2.0-blue.svg" alt="Licence MIT ; ports de mxGraph et de draw.io sous Apache 2.0" /></a>
+  <a href="#licences"><img src="https://img.shields.io/badge/licence-Apache--2.0-blue.svg" alt="Licence Apache 2.0, celle de mxGraph et de draw.io" /></a>
   <a href="https://api.reuse.software/info/github.com/philippe-tressard/drawio2svg-jpeg"><img src="https://api.reuse.software/badge/github.com/philippe-tressard/drawio2svg-jpeg" alt="État REUSE : chaque fichier déclare son auteur et sa licence, vérifié par le service de REUSE" /></a>
   <img src="https://img.shields.io/badge/python-3.10+-3776ab.svg" alt="Python 3.10 ou plus récent" />
   <img src="https://img.shields.io/badge/plateformes-Linux%20%7C%20macOS%20%7C%20Windows-lightgrey.svg" alt="Linux, macOS, Windows" />
@@ -60,7 +60,7 @@ convertir là où draw.io ne s'installe pas, ou depuis un autre programme.
 | **Fichiers venus d'ailleurs** | ouverts par un navigateur complet | lus sous bornes de mémoire, de taille et de temps, sans connexion réseau ; éprouvé sur des fichiers construits pour nuire |
 | **SVG hors navigateur** | libellés HTML (`foreignObject`), que certains logiciels n'affichent pas | `--texte natif` écrit des `<text>` que tout lecteur de SVG affiche |
 | **Évolution** | suit draw.io, maintenu par son éditeur | un portage : une nouveauté de draw.io n'y entre que si on l'y ajoute ; porté des sources de draw.io 32.8.0 |
-| **Licence** | Apache 2.0 | MIT ; la bibliothèque de formes garde celle de draw.io |
+| **Licence** | Apache 2.0 | Apache 2.0, la même ; la bibliothèque de formes garde en plus la restriction de draw.io |
 
 **En bref :** si draw.io Desktop peut être installé et qu'il faut un rendu parfait ou un PDF,
 son export suffit. Pour un poste où rien ne s'installe, une CI, un serveur, un programme Python,
@@ -342,10 +342,11 @@ L'historique des versions est dans [CHANGELOG.md](CHANGELOG.md).
 
 ## Licences
 
-- **Le code de ce projet est sous licence MIT** — [LICENSE](LICENSE), © 2026 Philippe TRESSARD.
-- **Une partie de ce code est un port des sources de mxGraph et de draw.io**, publiées sous licence
-  **Apache 2.0** : les fichiers concernés le disent dans leur en-tête et gardent les mentions de
-  leurs auteurs. Trois d'entre eux portent en plus la restriction que draw.io attache à ses
+- **Le code de ce projet est sous licence Apache 2.0** — [LICENSE](LICENSE), © 2026 Philippe
+  TRESSARD. Les versions 1.0.0 et 1.1.0 ont été publiées sous licence MIT.
+- **Une partie de ce code est un port des sources de mxGraph et de draw.io**, publiées sous la même
+  licence : chaque fonction portée nomme sa source, et [MENTIONS-TIERCES.md](MENTIONS-TIERCES.md)
+  garde les mentions de leurs auteurs. Trois d'entre eux portent en plus la restriction que draw.io attache à ses
   bibliothèques de formes (elles ne peuvent pas être intégrées à un produit Atlassian sans accord ;
   les diagrammes exportés ne sont pas concernés).
 - **La bibliothèque de formes de draw.io n'est pas distribuée ici** : le script d'installation la

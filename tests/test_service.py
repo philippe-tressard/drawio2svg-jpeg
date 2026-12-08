@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Le service HTTP (`drawio2img_service`) : ce qu'il rend, et surtout ce qu'il refuse.
 
 Ce que ces tests tiennent : le service rend exactement ce que rend la bibliothèque ; il ne lit que

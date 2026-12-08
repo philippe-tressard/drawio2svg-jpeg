@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Choix du routeur, routeurs autres qu'orthogonaux, et transcription des tables d'OrthConnector.
 
 Les points attendus ont été déroulés à la main sur la source (mxEdgeStyle.js, copies de Graph.js,

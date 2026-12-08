@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Libellés HTML : lecture, assainissement et mise en page (césure, lignes)."""
 from __future__ import annotations
 

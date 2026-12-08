@@ -54,7 +54,8 @@ Python de plus de 500 lignes, et une fonction recopiée d'un fichier à l'autre.
 
 ## Licence des contributions
 
-Une contribution est publiée sous la licence du fichier qu'elle touche, déclarée dans son en-tête
-SPDX : MIT pour le code écrit ici, `MIT AND Apache-2.0` pour un port des sources de mxGraph ou de
-draw.io. Un nouveau fichier porte son en-tête ; `reuse lint` le vérifie.
+Une contribution est publiée sous la licence Apache 2.0 (article 5 de la licence), celle de tout
+le projet, déclarée dans l'en-tête SPDX de chaque fichier : `Apache-2.0`, avec en plus
+`LicenseRef-drawio-formes` pour un port de formes des bibliothèques de draw.io. Un nouveau fichier
+porte son en-tête ; `reuse lint` le vérifie.
 [MENTIONS-TIERCES.md](MENTIONS-TIERCES.md) explique pourquoi.

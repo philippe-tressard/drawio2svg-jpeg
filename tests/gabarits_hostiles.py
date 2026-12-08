@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Outillage des tests des gabarits face aux cas hostiles : série de vérifications titrées dans un
 dossier de travail temporaire, fabrication de lots et de contenus compressés.
 """

@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 # Conformité REUSE. Les fichiers qui portent leur en-tête SPDX n'ont rien à faire ici ;
 # ne s'y déclarent que ceux qui ne le peuvent pas.
@@ -10,23 +10,23 @@ version = 1
 path = ["README.md", "CHANGELOG.md", "MENTIONS-TIERCES.md", "CLAUDE.md", "CONTRIBUTING.md", "SECURITY.md",
         ".github/pull_request_template.md", "docs/**"]
 SPDX-FileCopyrightText = "2026 Philippe TRESSARD"
-SPDX-License-Identifier = "MIT"
+SPDX-License-Identifier = "Apache-2.0"
 
 # Diagrammes d'exemple, dessinés pour ce projet (un fichier .drawio n'a pas d'en-tête).
 [[annotations]]
 path = "exemples/**"
 SPDX-FileCopyrightText = "2026 Philippe TRESSARD"
-SPDX-License-Identifier = "MIT"
+SPDX-License-Identifier = "Apache-2.0"
 
 # Images d'essai des tests, écrites pour ce projet. Sans en-tête : les tests comptent leurs formes
 # et en tirent leurs mutations, octet pour octet.
 [[annotations]]
 path = "tests/donnees/**"
 SPDX-FileCopyrightText = "2026 Philippe TRESSARD"
-SPDX-License-Identifier = "MIT"
+SPDX-License-Identifier = "Apache-2.0"
 
 # Réglages de Claude Code : du JSON, sans commentaire possible.
 [[annotations]]
 path = ".claude/settings.json"
 SPDX-FileCopyrightText = "2026 Philippe TRESSARD"
-SPDX-License-Identifier = "MIT"
+SPDX-License-Identifier = "Apache-2.0"

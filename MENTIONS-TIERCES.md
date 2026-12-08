@@ -7,9 +7,9 @@ comment ces conditions sont tenues. Il décrit un état de fait ; ce n'est pas u
 
 | Partie | Licence | Où |
 |---|---|---|
-| Code écrit pour ce projet | MIT | `LICENSE`, `LICENSES/MIT.txt` |
-| Ports des sources de mxGraph et de draw.io | MIT **et** Apache 2.0 | fichiers dont l'en-tête dit `MIT AND Apache-2.0` ; texte : `LICENSES/Apache-2.0.txt` |
-| Ports de formes des bibliothèques de draw.io | MIT, Apache 2.0 **et** restriction de draw.io | fichiers dont l'en-tête ajoute `LicenseRef-drawio-formes` ; texte : `LICENSES/LicenseRef-drawio-formes.txt` |
+| Code écrit pour ce projet | Apache 2.0 | `LICENSE`, `LICENSES/Apache-2.0.txt` |
+| Ports des sources de mxGraph et de draw.io | Apache 2.0, comme leur source | même texte ; chaque fonction portée nomme sa source (§2) |
+| Ports de formes des bibliothèques de draw.io | Apache 2.0 **et** restriction de draw.io | fichiers dont l'en-tête ajoute `LicenseRef-drawio-formes` ; texte : `LICENSES/LicenseRef-drawio-formes.txt` |
 | Bibliothèque de formes de draw.io | Apache 2.0 et la même restriction | **non distribuée** : téléchargée par `outils/telecharger_bibliotheque.py` |
 | Pillow | MIT-CMU (HPND) | **non distribuée** : installée par `pip` |
 
@@ -32,7 +32,7 @@ libellés, valeurs par défaut des styles.
 Ni l'un ni l'autre dépôt ne contient de fichier `NOTICE`.
 
 **Ce qui a été modifié** (Apache 2.0, article 4 b) : aucun fichier d'origine n'est repris tel
-quel. Les fichiers marqués `MIT AND Apache-2.0` sont des réécritures en Python de fonctions
+quel. Les fichiers qui portent du code de mxGraph ou de draw.io sont des réécritures en Python de fonctions
 JavaScript, à l'échelle 1 et sans l'éditeur ; chaque fonction portée nomme sa source dans son
 commentaire (« Port de mxGraphView.getFloatingTerminalPoint », par exemple), et les écarts voulus
 avec la source y sont écrits. Les tests contiennent en outre des transcriptions de ces mêmes

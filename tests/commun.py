@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Socle commun des tests : racine du dépôt, bilans de vérifications, bibliothèque de draw.io,
 sorties temporaires, lancement du convertisseur.
 

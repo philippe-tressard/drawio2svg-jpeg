@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 
 [build-system]
 requires = ["setuptools>=77"]
@@ -11,9 +11,9 @@ dynamic = ["version"]
 description = "Convertit un fichier draw.io (.drawio) en SVG et en JPEG, entièrement en local"
 readme = "README.md"
 requires-python = ">=3.10"
-# Le code du projet est sous MIT ; les ports des sources de draw.io gardent leurs licences
-# d'origine (MENTIONS-TIERCES.md).
-license = "MIT AND Apache-2.0 AND LicenseRef-drawio-formes"
+# Le projet est sous Apache 2.0, la licence de mxGraph et de draw.io ; les ports de formes de
+# draw.io y ajoutent sa restriction (MENTIONS-TIERCES.md).
+license = "Apache-2.0 AND LicenseRef-drawio-formes"
 license-files = ["LICENSE", "LICENSES/*", "MENTIONS-TIERCES.md"]
 authors = [{ name = "Philippe TRESSARD" }]
 keywords = ["drawio", "diagrams.net", "svg", "jpeg", "conversion"]

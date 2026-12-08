@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 # SPDX-FileCopyrightText: 2006-2015 JGraph Ltd, Gaudenz Alder (mxGraph)
 # SPDX-FileCopyrightText: 2006-2026 JGraph Holdings Ltd, draw.io AG (draw.io)
-# SPDX-License-Identifier: MIT AND Apache-2.0
+# SPDX-License-Identifier: Apache-2.0
 """Socle des routeurs d'arête de draw.io et routeur par segments (mxEdgeStyle.SegmentConnector).
 
 Port de mxgraph/src/view/mxEdgeStyle.js, mxGraphView.js et mxUtils.js de draw.io (licence Apache 2.0,

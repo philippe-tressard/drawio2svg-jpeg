@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 # SPDX-FileCopyrightText: 2006-2015 JGraph Ltd, Gaudenz Alder (mxGraph)
 # SPDX-FileCopyrightText: 2006-2026 JGraph Holdings Ltd, draw.io AG (draw.io)
-# SPDX-License-Identifier: MIT AND Apache-2.0
+# SPDX-License-Identifier: Apache-2.0
 """Couloir (swimlane), d'après mxSwimlane : bandeau de titre, corps, trait de titre, pied, séparateur.
 
 Tout est décrit pour un couloir horizontal, dans un repère (a, b) posé sur son coin :

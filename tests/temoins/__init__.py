@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Témoins des tests : transcriptions littérales de sources de mxGraph et de draw.io.
 
 Aucun de ces modules n'est du code du projet. Chacun recopie une source JavaScript (lue, jamais

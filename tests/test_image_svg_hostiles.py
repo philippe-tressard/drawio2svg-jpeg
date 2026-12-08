@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Lecteur SVG (d2i.image_svg) face aux entrées hostiles ou cassées : jamais d'exception, jamais de
 blocage, aucun accès extérieur. Chaque cas attend soit un refus dont la raison est nommée, soit un
 nombre de formes, toutes saines (nombres finis, rien qui s'éloigne de la boîte).

@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Invariants d'OrthConnector sur des cas synthétiques.
 
 Pour chaque cas, deux invariants sont vérifiés sur le tracé complet (points du routeur, extrémités

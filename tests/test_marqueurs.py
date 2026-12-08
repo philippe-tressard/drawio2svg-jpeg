@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Marqueurs d'arête : chaque marqueur face à la transcription de sa source, contrôles généraux et galerie SVG."""
 from __future__ import annotations
 

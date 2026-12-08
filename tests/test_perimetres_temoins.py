@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Périmètres : hexagonPerimeter et trianglePerimeter face à la transcription de leur source."""
 from __future__ import annotations
 

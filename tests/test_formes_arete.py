@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Formes d'arête : repère calculé à la main, contrôles à la main, témoins transcrits de la source,
 marges, équivalences, sauts de ligne et entrées hostiles.
 

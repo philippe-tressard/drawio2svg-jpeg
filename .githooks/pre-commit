@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 # Armé une fois par clone : git config core.hooksPath .githooks && git config pull.ff only
 racine=$(git rev-parse --show-toplevel) || exit 1

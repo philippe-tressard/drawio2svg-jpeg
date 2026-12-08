@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Géométrie des SVG embarqués : nombres, chemins, transformations, formes de base, cadrage.
 
 Fonctions pures, d'une chaîne d'attribut vers les commandes absolues ou les matrices de `d2i.scene`,

@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Tracé matriciel des formes avec Pillow : remplissage, trait, tirets, dégradés.
 
 Pillow ne lisse pas ses polygones : tout est dessiné sur une toile agrandie que

@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Le rendu matriciel par bandes doit donner, au pixel près, l'image rendue d'un seul tenant.
 
 Chaque galerie de `exemples/` est rendue entière, puis par bandes de plus en plus fines : à

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 # SPDX-FileCopyrightText: 2006-2015 JGraph Ltd, Gaudenz Alder (mxGraph)
 # SPDX-FileCopyrightText: 2006-2026 JGraph Holdings Ltd, draw.io AG (draw.io)
-# SPDX-License-Identifier: MIT AND Apache-2.0
+# SPDX-License-Identifier: Apache-2.0
 """Formes UML de Shapes.js : acteur, frontière, entité, contrôle, cadre, état, paquet, interfaces,
 composants."""
 from __future__ import annotations

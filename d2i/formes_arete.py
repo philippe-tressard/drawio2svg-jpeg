@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 # SPDX-FileCopyrightText: 2006-2015 JGraph Ltd, Gaudenz Alder (mxGraph)
 # SPDX-FileCopyrightText: 2006-2026 JGraph Holdings Ltd, draw.io AG (draw.io)
-# SPDX-License-Identifier: MIT AND Apache-2.0 AND LicenseRef-drawio-formes
+# SPDX-License-Identifier: Apache-2.0 AND LicenseRef-drawio-formes
 """Formes d'arête autres que le connecteur ordinaire : les valeurs de « shape » qu'une arête peut porter.
 
 Port de draw.io 32.8 (© JGraph Holdings Ltd et draw.io AG, licence Apache 2.0) :

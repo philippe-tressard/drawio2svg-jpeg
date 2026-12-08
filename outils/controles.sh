@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 # Les contrôles du dépôt, hors réseau. La CI et le hook pre-commit lancent CE script :
 # la liste des contrôles n'existe qu'ici.

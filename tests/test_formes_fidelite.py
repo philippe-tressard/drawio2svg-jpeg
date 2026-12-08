@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Fidélité des formes de sommet : tracés calculés à la main d'après la source de draw.io."""
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 # Rapport d'environnement injecté au démarrage de session : l'état VIVANT seulement
 # (répertoire, dépôt et branche, hooks git, auteur des commits, bibliothèque de formes).

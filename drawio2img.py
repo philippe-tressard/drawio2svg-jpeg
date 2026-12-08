@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Convertit un fichier draw.io en SVG et en JPEG, entièrement en local.
 
     drawio2img schema.drawio -o sortie

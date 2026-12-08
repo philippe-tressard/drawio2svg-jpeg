@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 # SPDX-FileCopyrightText: 2006-2015 JGraph Ltd, Gaudenz Alder (mxGraph)
 # SPDX-FileCopyrightText: 2006-2026 JGraph Holdings Ltd, draw.io AG (draw.io)
-# SPDX-License-Identifier: MIT AND Apache-2.0 AND LicenseRef-drawio-formes
+# SPDX-License-Identifier: Apache-2.0 AND LicenseRef-drawio-formes
 """Marqueurs d'extrémité des arêtes (pointes, ovales, losanges, notations ER et SysML).
 
 Portés de draw.io : mxgraph/src/shape/mxMarker.js, js/grapheditor/Shapes.js,

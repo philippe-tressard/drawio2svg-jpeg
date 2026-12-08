@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Périmètres : chaque périmètre rend un point du contour attendu (ou de la boîte), sans exception.
 
 Les contours attendus viennent de `contours_attendus`, écrits à la main. Pour chaque périmètre,

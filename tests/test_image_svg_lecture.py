@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Lecture de SVG écrits à la main : avertissements de `complet.svg`, placement dans la boîte et
 découpe des fonds qui débordent.
 

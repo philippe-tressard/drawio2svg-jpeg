@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 # SPDX-FileCopyrightText: 2006-2015 JGraph Ltd, Gaudenz Alder (mxGraph)
 # SPDX-FileCopyrightText: 2006-2026 JGraph Holdings Ltd, draw.io AG (draw.io)
-# SPDX-License-Identifier: MIT AND Apache-2.0
+# SPDX-License-Identifier: Apache-2.0
 """Outils de portage des formes de draw.io : lectures de style, canevas de dessin, peintres hérités.
 
 Les formes de draw.io dessinent sur un canevas (mxAbstractCanvas2D). `Canevas` en reproduit les

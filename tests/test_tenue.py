@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Tenue du dépôt : taille et encodage des fichiers Python, code recopié, imports réseau.
 
 Ces contrôles ne lisent que le texte des fichiers : ils tournent en une fraction de seconde, sans

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Télécharge la bibliothèque de formes de draw.io dans `bibliotheque/` — une fois, à l'installation.
 
     python outils/telecharger_bibliotheque.py                 # le lot de gabarits (3,9 Mo) et ses licences

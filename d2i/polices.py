@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Polices locales : résolution d'une famille en fichier, mesures et chargement.
 
 Seule dépendance : Pillow (FreeType embarqué). Les polices sont celles du poste.

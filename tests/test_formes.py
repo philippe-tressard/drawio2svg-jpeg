@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Formes de sommet portées de draw.io (modules d2i/formes_*.py).
 
 Chaque forme enregistrée est dessinée dans une boîte 120 × 80 avec le style par défaut puis avec

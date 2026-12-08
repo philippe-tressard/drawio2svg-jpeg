@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Compare les sorties du convertisseur aux exports de référence de draw.io.
 
     python comparer.py --svg sortie/F.svg --svg-ref F.drawio.svg \\

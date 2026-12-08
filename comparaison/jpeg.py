@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Comparaison de deux images matricielles de même taille (Pillow).
 
 Deux moteurs de rendu différents ne donnent jamais les mêmes pixels : lissage et

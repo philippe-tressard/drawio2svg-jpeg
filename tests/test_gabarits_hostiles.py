@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Gabarits de draw.io face aux cas hostiles : dossier absent, lot tronqué ou abîmé, contenus
 compressés invalides, bombe de décompression, chemins de fichier et noms de gabarit hostiles. Aucun
 cas ne doit lever d'exception ni lire hors du dossier de la bibliothèque.

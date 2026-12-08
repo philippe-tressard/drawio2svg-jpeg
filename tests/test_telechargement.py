@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Téléchargement de la bibliothèque : la vérification TLS, et le conseil donné après un échec.
 
 Hors réseau : rien ne se connecte. Le défaut d'origine (proxy d'entreprise dont le certificat n'a pas

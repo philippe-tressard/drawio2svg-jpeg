@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Conversion locale d'un fichier draw.io en SVG et en JPEG (aucun service tiers).
 
 Depuis un autre programme : `d2i.lire`, `d2i.lire_tout` et `d2i.convertir` — voir `d2i.conversion`.

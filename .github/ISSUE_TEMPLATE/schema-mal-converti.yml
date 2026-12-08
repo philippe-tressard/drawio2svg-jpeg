@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 name: Schéma mal converti
 description: Une forme, une arête ou un libellé ne sort pas comme dans draw.io
 labels: ["bug"]

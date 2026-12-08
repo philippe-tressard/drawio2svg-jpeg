@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 # Montées des actions (épinglées par SHA) et des outils de la CI ; chaque PR passe par la CI.
 version: 2

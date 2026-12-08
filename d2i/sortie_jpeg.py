@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Rendu matriciel de la scène avec Pillow, puis écriture en JPEG.
 
 Le tracé lui-même est dans `peinture_matricielle` ; ici, le parcours de la scène

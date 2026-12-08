@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 # SPDX-FileCopyrightText: 2006-2015 JGraph Ltd, Gaudenz Alder (mxGraph)
 # SPDX-FileCopyrightText: 2006-2026 JGraph Holdings Ltd, draw.io AG (draw.io)
-# SPDX-License-Identifier: MIT AND Apache-2.0
+# SPDX-License-Identifier: Apache-2.0
 """Routeur orthogonal de draw.io : port de mxEdgeStyle.OrthConnector et de ses auxiliaires.
 
 Source : mxgraph/src/view/mxEdgeStyle.js et mxUtils.js de draw.io (licence Apache 2.0, © JGraph

@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """L'usage en bibliothèque (`import d2i`), les emballages lus et le filet de sécurité.
 
 Ce que ces tests tiennent : un programme appelant reçoit des valeurs et des exceptions, jamais un

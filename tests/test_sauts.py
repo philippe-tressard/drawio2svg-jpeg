@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Sauts de ligne et tracé des arêtes (d2i.ligne_arete) : cas construits, comparés à des résultats
 déduits À LA MAIN de la source de draw.io ; entrées hostiles ou dégénérées ; planches SVG de 9 cas,
 écrites dans un dossier temporaire, pour un contrôle visuel éventuel.

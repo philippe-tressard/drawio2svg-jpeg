@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 # SPDX-FileCopyrightText: 2006-2015 JGraph Ltd, Gaudenz Alder (mxGraph)
 # SPDX-FileCopyrightText: 2006-2026 JGraph Holdings Ltd, draw.io AG (draw.io)
-# SPDX-License-Identifier: MIT AND Apache-2.0
+# SPDX-License-Identifier: Apache-2.0
 """Transcription LITTÉRALE des fonctions de draw.io 32.8 portées par d2i/ligne_arete.py.
 
 Sert d'oracle à l'essai différentiel (test_sauts_differentiel.py) : même découpage, mêmes boucles, mêmes

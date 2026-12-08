@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Tous les gabarits de la bibliothèque de draw.io : décodage de chaque fichier du lot, dessin de
 chaque gabarit dans une boîte 100 × 60, puis traversée de la chaîne complète (un seul .drawio qui
 les contient tous, converti en SVG et en JPEG par le convertisseur lancé comme un utilisateur).

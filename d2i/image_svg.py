@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Lecture d'un SVG simple (une icône) en formes de la scène, pour le dessiner sans navigateur.
 
 Le SVG vient d'un fichier non fiable : ni entité, ni DTD interne, ni référence externe suivie,

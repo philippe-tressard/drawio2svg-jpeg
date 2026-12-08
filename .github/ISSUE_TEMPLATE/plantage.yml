@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 name: Erreur ou plantage
 description: La commande s'arrête sur une erreur, ou ne rend pas la main
 labels: ["bug"]

@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Outillage commun aux tests des formes de sommet (modules d2i/formes_*.py) : registre des formes
 portées, dessin d'une forme dans une boîte 120 × 80, étendue, galeries SVG, variantes de style.
 """

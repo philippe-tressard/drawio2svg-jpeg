@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Comparaison structurelle de deux SVG de draw.io, cellule par cellule.
 
 Chaque <g data-cell-id> est réduit à la liste de ses primitives propres (formes,

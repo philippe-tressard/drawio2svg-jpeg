@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Galerie des formes d'arête : chaque forme, droite, coudée, arrondie et courbe, avec et sans
 pointes, dans un SVG écrit à la main à partir des Formes (sans passer par d2i.sortie_svg), dans un
 dossier temporaire. Le test vérifie que chaque page est un SVG bien formé où chaque case est peinte.

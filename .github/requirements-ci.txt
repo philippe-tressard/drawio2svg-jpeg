@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 # Outils de contrôle de la CI, en versions exactes : Dependabot les monte (dependabot.yml).
 reuse==6.3.0

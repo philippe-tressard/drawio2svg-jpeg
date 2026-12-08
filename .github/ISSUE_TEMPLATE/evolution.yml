@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 name: Demande d'évolution
 description: Une fonction qui manque, ou un usage que l'outil ne permet pas encore
 labels: ["enhancement"]

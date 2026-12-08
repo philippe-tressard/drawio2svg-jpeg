@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Essai différentiel : d2i.ligne_arete contre la transcription littérale de la source (tests/temoins).
 
 Des scènes aléatoires (arêtes orthogonales sur grille, obliques, superposées, courbes, tous les

@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 # Liste blanche : rien n'entre dans le dépôt qui ne soit nommé ici. Un historique git garde ce
 # qu'on y met — un diagramme converti pour essai, une sortie, la bibliothèque de draw.io

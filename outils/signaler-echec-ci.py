@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Un rouge de la CI sur la branche principale ouvre un ticket, ou commente celui qui est ouvert.
 
 Le courriel de GitHub ne suffit pas à faire voir un rouge ; un ticket ouvert, si. Sur une PR ou

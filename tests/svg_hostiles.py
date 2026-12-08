@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Outillage des tests du lecteur SVG face aux entrées hostiles : lecture surveillée (tout fichier
 ouvert, toute prise réseau, tout processus lancé pendant une lecture est noté), santé d'une forme
 lue, vérification d'un cas.

@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Gabarits de draw.io face à des descriptions hostiles (inclusion de soi, tailles nulles, nombres et
 couleurs illisibles), puis gabarits réels sous des styles et des boîtes extrêmes.
 """

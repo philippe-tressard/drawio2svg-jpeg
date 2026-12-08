@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Chaîne complète : toutes les formes de sommet, par défaut, arrondies, dans leurs variantes puis
 tournées, retournées, ombrées et dégradées, écrites dans un .drawio et converties en SVG et en JPEG
 par les modules du projet (dans un dossier temporaire).

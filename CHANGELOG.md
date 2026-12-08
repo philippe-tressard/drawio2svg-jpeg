@@ -5,6 +5,10 @@ sémantique. La version est celle de `d2i/__init__.py`, que `drawio2img --versio
 
 ## Non publié
 
+- **Licence : Apache 2.0 au lieu de MIT**, pour tout le projet. C'est la licence de mxGraph et de
+  draw.io, dont une partie du code est portée : un seul texte s'applique désormais, et il ajoute
+  une licence de brevet explicite. Les versions 1.0.0 et 1.1.0 restent disponibles sous MIT. Les
+  ports de formes des bibliothèques de draw.io gardent en plus sa restriction.
 - **Téléchargement de la bibliothèque derrière un proxy d'entreprise** : avec Python 3.13 et
   suivants, il échouait sur « Missing Authority Key Identifier » quand le proxy réémet les
   certificats. Le script vérifie désormais les certificats comme Python 3.10 à 3.12 : chaîne de

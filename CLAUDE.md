@@ -29,9 +29,10 @@ Bonnes pratiques valables pour tous les projets : `~/.claude/standards/` (routag
 2. **Fidélité = port des sources.** Une règle de dessin se lit dans les sources de draw.io et de
    mxGraph (version et commits : `MENTIONS-TIERCES.md` §2) et se porte fonction par fonction, le
    nom de la source dans le commentaire, avec un témoin dans `tests/`. Jamais « à l'œil ».
-3. **Licences — décision de Philippe, 03/12/2026 : MIT.** Le code écrit ici est MIT ; un fichier
-   qui porte du code de mxGraph ou de draw.io déclare `MIT AND Apache-2.0`, et s'il porte du code
-   du dossier `shapes/` de draw.io, ajoute `LicenseRef-drawio-formes`. Un nouveau port prend
+3. **Licences — décision de Philippe, 09/12/2026 : Apache 2.0** (MIT du 03/12 au 09/12/2026 :
+   les versions 1.0.0 et 1.1.0 restent sous MIT). Tout le projet est sous `Apache-2.0`, la licence
+   de mxGraph et de draw.io ; un fichier qui porte du code du dossier `shapes/` de draw.io ajoute
+   `LicenseRef-drawio-formes`. Un nouveau port prend
    l'en-tête de sa source, pas celui du voisin.
 4. **Jamais dans le dépôt** : la bibliothèque de formes de draw.io (`bibliotheque/`, non
    redistribuée), un diagramme réel ou un export de référence (ils portent des noms, des chemins

@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Lecteur SVG (d2i.image_svg) aux limites : valeurs d'un million de caractères, documents énormes,
 découpe à la boîte, et mutations aléatoires de documents réels. Jamais d'exception, jamais de
 blocage, aucun accès extérieur.

@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 # Les contrôles du dépôt sur trois versions de Python, dont la plus ancienne admise avec
 # la plus ancienne version de Pillow admise, et sur les trois systèmes où le programme
