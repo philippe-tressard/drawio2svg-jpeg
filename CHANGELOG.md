@@ -3,7 +3,7 @@
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le versionnement
 sémantique. La version est celle de `d2i/__init__.py`, que `drawio2img --version` affiche.
 
-## Non publié
+## 1.2.0 — 2026-12-09
 
 - **Licence : Apache 2.0 au lieu de MIT**, pour tout le projet. C'est la licence de mxGraph et de
   draw.io, dont une partie du code est portée : un seul texte s'applique désormais, et il ajoute
@@ -16,6 +16,8 @@ sémantique. La version est celle de `d2i/__init__.py`, que `drawio2img --versio
   assouplissement délibéré de la vérification TLS ; le lot de gabarits reste contrôlé par son
   empreinte SHA-256. Après un refus de certificat, le message ne conseille plus `HTTPS_PROXY`
   mais d'installer l'autorité du proxy, ou de copier `bibliotheque/` depuis un autre poste.
+- README : « draw.io ou ce programme ? » compare l'export de draw.io et ce convertisseur, et dit
+  quand choisir l'un ou l'autre.
 
 ## 1.1.0 — 2026-12-04
 
