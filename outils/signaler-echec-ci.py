@@ -116,6 +116,51 @@ def jobs_sans_alerte(texte: str) -> list:
             if not pas or SCRIPT not in pas[-1] or 'if: failure()' not in pas[-1]]
 
 
+def declencheur_push_non_signale(texte: str):
+    """Pourquoi `push` peut tourner ailleurs que sur la branche principale, là où l'alerte se tait — ou None.
+    Seul `push` sur `branches: [<branche principale>]`, sans étiquette ni exclusion, est sûr ; un `push`
+    écrit en ligne n'est pas lu, donc relevé."""
+    principale = BRANCHE.removeprefix('refs/heads/')
+    en_ligne = "le déclencheur push, écrit en ligne, n'est pas lu : l'écrire en bloc avec `branches:`"
+    lignes = [l.rstrip() for l in texte.split('\n') if l.strip() and not l.lstrip().startswith('#')]
+    debut = next((i for i, l in enumerate(lignes) if re.match(r'''["']?on["']?\s*:''', l)), None)
+    if debut is None:
+        return 'aucune clé `on:` lue : les déclencheurs ne sont pas vérifiables'
+    reste = lignes[debut].split(':', 1)[1].strip()
+    if reste:                                   # `on: push`, `on: [push, …]`, `on: {push: …}`
+        return en_ligne if re.search(r'\bpush\b', reste) else None
+    bloc = []
+    for ligne in lignes[debut + 1:]:
+        if _retrait(ligne) == 0:
+            break
+        bloc.append(ligne)
+    pos = next((i for i, l in enumerate(bloc) if re.match(r'push\s*:', l.strip())), None)
+    if pos is None:
+        return None
+    if bloc[pos].split(':', 1)[1].strip():
+        return en_ligne
+    corps = []
+    for ligne in bloc[pos + 1:]:
+        if _retrait(ligne) <= _retrait(bloc[pos]):
+            break
+        corps.append(ligne)
+    cles = {m.group(1) for m in (re.match(r'([\w-]+)\s*:', l.strip()) for l in corps) if m}
+    if cles & {'tags', 'tags-ignore', 'branches-ignore'}:
+        return f'push avec étiquettes ou exclusions : l\'alerte ne signale que {BRANCHE}'
+    texte_corps = '\n'.join(corps)
+    ligne_branches = re.search(r'branches\s*:\s*\[([^\]]*)\]', texte_corps)
+    if ligne_branches:
+        noms = [n.strip().strip('"\'') for n in ligne_branches.group(1).split(',') if n.strip()]
+    elif 'branches' in cles:
+        noms = [m.strip().strip('"\'') for m in re.findall(r'^\s*-\s*(.+)$', texte_corps, re.M)]
+    else:
+        noms = []
+    if noms != [principale]:
+        return (f'push sur {noms or "toutes les branches"} : l\'alerte ne signale que {BRANCHE} — '
+                f'filtrer `branches: [{principale}]`')
+    return None
+
+
 def verifier(dossier: Path = WORKFLOWS) -> int:
     fichiers = sorted(dossier.glob('*.yml')) + sorted(dossier.glob('*.yaml'))
     if not fichiers:
@@ -125,10 +170,12 @@ def verifier(dossier: Path = WORKFLOWS) -> int:
     ecarts = [f'{f.name} : job « {job} » sans alerte d\'échec en dernier pas'
               for f, texte in textes.items() for job in jobs_sans_alerte(texte)]
     sans_job = [f.name for f, texte in textes.items() if not pas_par_job(texte)]
+    ecarts += [f'{f.name} : {raison}' for f, texte in textes.items()
+               if (raison := declencheur_push_non_signale(texte)) is not None]
     for ecart in ecarts + [f'{nom} : aucun job lu' for nom in sans_job]:
         print(f'ÉCHEC : {ecart}', file=sys.stderr)
     if not ecarts and not sans_job:
-        print(f'  {len(fichiers)} workflow(s) : chaque job finit par l\'alerte d\'échec')
+        print(f'  {len(fichiers)} workflow(s) : chaque job finit par l\'alerte d\'échec, push limité à la branche principale')
     return 1 if ecarts or sans_job else 0
 
 

@@ -10,6 +10,7 @@ import contextlib
 import importlib.util
 import inspect
 import io
+import os
 import sys
 import unittest
 from unittest import mock
@@ -52,8 +53,9 @@ class DefautsDesReglages(CasDeTest):
         with mock.patch.object(sys, 'argv', ['drawio2img', 'x.drawio']):
             args = drawio2img._arguments()
         sortie = io.StringIO()
-        with mock.patch.object(sys, 'argv', ['drawio2img', '--help']), contextlib.redirect_stdout(sortie), \
-                self.assertRaises(SystemExit):
+        sans_couleur = {k: v for k, v in os.environ.items() if k != 'FORCE_COLOR'} | {'NO_COLOR': '1'}    # Python 3.14 colorise l'aide
+        with mock.patch.object(sys, 'argv', ['drawio2img', '--help']), mock.patch.dict(os.environ, sans_couleur, clear=True), \
+                contextlib.redirect_stdout(sortie), self.assertRaises(SystemExit):
             drawio2img._arguments()
         return args, ' '.join(sortie.getvalue().split())
 

@@ -5,8 +5,11 @@
 # la plus ancienne version de Pillow admise, et sur les trois systèmes où le programme
 # s'installe. Actions épinglées par SHA, outils par version.
 name: CI
+# Un commit validé ne se rejoue pas : la branche principale et les PR, pas l'étiquette d'une version
+# (outils/signaler-echec-ci.py --verifier refuse un push que l'alerte ne signalerait pas).
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
@@ -30,6 +33,8 @@ jobs:
           - os: ubuntu-latest
             python: "3.12"
             pillow: "pillow"
+            # Où va le temps : les 15 tests les plus lents (unittest, Python 3.12 et plus).
+            options_tests: "--durations 15"
           - os: ubuntu-latest
             python: "3.14"
             pillow: "pillow"
@@ -60,6 +65,7 @@ jobs:
         env:
           EXIGER_BIBLIOTHEQUE: "1"
           PYTHON: python
+          OPTIONS_TESTS: ${{ matrix.options_tests }}
         run: sh outils/controles.sh
       - name: La commande installée convertit un exemple
         run: |

@@ -5,7 +5,7 @@
 # Les contrôles du dépôt, hors réseau. La CI et le hook pre-commit lancent CE script :
 # la liste des contrôles n'existe qu'ici.
 #
-#   sh outils/controles.sh            tout : tests, syntaxe et modes des scripts, licences
+#   sh outils/controles.sh            tout : tests, syntaxe et modes des scripts, licences (OPTIONS_TESTS : options de unittest)
 #   sh outils/controles.sh --rapide   sans les tests longs (tenue du dépôt, outillage, fichiers publiés) : le pre-commit
 #
 # Sortie : 0 tout est juste ; 1 un écart ; 2 INCONNU — un contrôle n'a pas pu s'exécuter,
@@ -23,7 +23,9 @@ if [ "${1:-}" = "--rapide" ]; then
         "$PYTHON" -B -m unittest discover -s tests -p "$motif" || echec=1
     done
 else
-    "$PYTHON" -B -m unittest discover -s tests || echec=1
+    # OPTIONS_TESTS : des options de unittest, mots séparés (la CI y met --durations sur un job).
+    # shellcheck disable=SC2086
+    "$PYTHON" -B -m unittest discover -s tests ${OPTIONS_TESTS:-} || echec=1
 fi
 
 echo "── Syntaxe des scripts shell"
