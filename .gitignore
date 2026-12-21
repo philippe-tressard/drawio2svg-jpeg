@@ -7,11 +7,7 @@
 /*
 !/.gitignore
 !/.gitattributes
-!/.githooks/
-!/.github/
-!/.claude/
 !/LICENSE
-!/LICENSES/
 !/REUSE.toml
 !/README.md
 !/CHANGELOG.md
@@ -23,17 +19,56 @@
 !/drawio2img.py
 !/drawio2img_service.py
 !/comparer.py
+
+# Chaque dossier admis ne l'est que pour ses extensions, à tous les étages : « /dossier/** » écarte
+# tout, « !/dossier/**/ » rouvre les sous-dossiers, puis seules les extensions nommées rentrent.
+# Une sortie de conversion posée là (exemples/sortie/x.svg) ou un diagramme réel n'entre donc pas.
+# Ce qui est suivi est de plus nommé un à un dans tests/test_depot.py.
 !/d2i/
+/d2i/**
+!/d2i/**/
+!/d2i/**/*.py
 !/comparaison/
+/comparaison/**
+!/comparaison/**/
+!/comparaison/**/*.py
 !/outils/
-!/docs/
-!/exemples/
+/outils/**
+!/outils/**/
+!/outils/**/*.py
+!/outils/**/*.sh
 !/tests/
+/tests/**
+!/tests/**/
+!/tests/**/*.py
+!/tests/donnees/*.svg
+!/exemples/
+/exemples/**
+!/exemples/**/
+!/exemples/**/*.drawio
+!/docs/
+/docs/**
+!/docs/**/
+!/docs/*.md
+!/docs/images/apercu.jpg
+!/LICENSES/
+/LICENSES/**
+!/LICENSES/*.txt
+!/.githooks/
+/.githooks/**
+!/.githooks/pre-commit
+!/.github/
+/.github/**
+!/.github/**/
+!/.github/**/*.yml
+!/.github/*.md
+!/.github/requirements-ci.txt
+!/.claude/
+/.claude/*
+!/.claude/settings.json
+!/.claude/env-report.sh
 
 # Dans les dossiers admis : ni cache, ni réglage personnel, ni copie de travail.
 __pycache__/
 *.pyc
 .DS_Store
-/.claude/*
-!/.claude/settings.json
-!/.claude/env-report.sh
