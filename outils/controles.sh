@@ -6,7 +6,7 @@
 # la liste des contrôles n'existe qu'ici.
 #
 #   sh outils/controles.sh            tout : tests, syntaxe et modes des scripts, licences
-#   sh outils/controles.sh --rapide   sans les tests longs (tenue du dépôt seulement) : le pre-commit
+#   sh outils/controles.sh --rapide   sans les tests longs (tenue du dépôt et outillage) : le pre-commit
 #
 # Sortie : 0 tout est juste ; 1 un écart ; 2 INCONNU — un contrôle n'a pas pu s'exécuter,
 # et rien d'autre n'a échoué. Un contrôle qui ne s'exécute pas ne vaut jamais « juste ».
@@ -19,7 +19,9 @@ inconnu=0
 
 echo "── Tests"
 if [ "${1:-}" = "--rapide" ]; then
-    "$PYTHON" -B -m unittest discover -s tests -p 'test_tenue.py' || echec=1
+    for motif in test_tenue.py test_outillage.py; do
+        "$PYTHON" -B -m unittest discover -s tests -p "$motif" || echec=1
+    done
 else
     "$PYTHON" -B -m unittest discover -s tests || echec=1
 fi
