@@ -327,7 +327,7 @@ class ControlesDuDepot(CasDeTest):
     def copie(self, git: bool = True) -> Path:
         dossier = self.dossier_temporaire()
         depot = dossier / 'depot'
-        for nom in ('outils/controles.sh', 'outils/signaler-echec-ci.py', '.github/workflows/ci.yml'):
+        for nom in ('outils/controles.sh', 'outils/lancer_tests.py', 'outils/signaler-echec-ci.py', '.github/workflows/ci.yml'):
             (depot / nom).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(RACINE / nom, depot / nom)
         (depot / 'tests').mkdir()
@@ -391,6 +391,82 @@ class ControlesDuDepot(CasDeTest):
         self.assertEqual(self.lancer().returncode, 0)
         self.assertEqual([c for c in ailleurs if not (self.depot / c / '__pycache__').exists()], [])
         self.assertEqual([c for c in dedans if (self.depot / c / '__pycache__').exists()], [])
+
+
+def _charger_lanceur():
+    spec = importlib.util.spec_from_file_location('lancer_tests', RACINE / 'outils' / 'lancer_tests.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class LanceurDeTests(CasDeTest):
+    """`outils/lancer_tests.py` répartit la suite entre des processus et rend le verdict de l'ensemble.
+    Un lanceur qui perd un test, ou rend vert sur un échec, est pire qu'une suite lente."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.lanceur = _charger_lanceur()
+
+    def test_chaque_test_est_dans_un_seul_groupe(self):
+        ids = [f'm.C.t{i}' for i in range(40)]
+        groupes = self.lanceur.repartir(ids, {'m.C.t0': 90.0, 'm.C.t1': 80.0, 'm.C.t2': 40.0}, 4)
+        self.assertEqual(sorted(i for g in groupes for i in g), sorted(ids))
+        self.assertEqual(len(groupes), 4)
+
+    def test_les_tests_lourds_ne_s_empilent_pas(self):
+        poids = {'m.C.a': 90.0, 'm.C.b': 80.0, 'm.C.c': 40.0, 'm.C.d': 30.0}
+        groupes = self.lanceur.repartir(list(poids) + [f'm.C.x{i}' for i in range(50)], poids, 4)
+        self.assertEqual([sum(1 for i in g if i in poids) for g in groupes], [1, 1, 1, 1])
+
+    def test_la_repartition_est_deterministe(self):
+        ids = [f'm.C.t{i}' for i in range(30)]
+        self.assertEqual(self.lanceur.repartir(ids, {}, 3), self.lanceur.repartir(list(reversed(ids)), {}, 3))
+
+    def test_plus_de_groupes_que_de_tests(self):
+        self.assertEqual([g for g in self.lanceur.repartir(['m.C.a', 'm.C.b'], {}, 8) if g], [['m.C.a'], ['m.C.b']])
+
+    def test_chaque_poids_declare_designe_un_test_qui_existe(self):
+        """Une entrée qui ne sert plus (test renommé ou retiré) fait échouer : comme toute exception déclarée."""
+        # Découverte réelle, pas lecture du source : test_bandes et test_fichiers_hostiles fabriquent leurs tests.
+        existants, casses = self.lanceur.decouvrir(RACINE / 'tests')
+        if casses:      # Pillow absent du poste (hook rapide) : INCONNU, jamais OK ; la CI charge tout et échoue
+            self.skipTest('modules de tests non chargeables ici : ' + ', '.join(t.id() for t in casses))
+        existants = set(existants)
+        self.assertEqual(sorted(set(self.lanceur.POIDS) - existants), [])
+
+    def suite(self, **tests) -> Path:
+        dossier = self.dossier_temporaire() / 'tests'
+        dossier.mkdir()
+        for nom, corps in tests.items():
+            (dossier / f'test_{nom}.py').write_text(
+                'import unittest\n\n\nclass T(unittest.TestCase):\n' + ''.join(
+                    f'    def test_{n}(self):\n        {c}\n' for n, c in corps.items()), encoding='utf-8')
+        return dossier
+
+    def lancer(self, dossier: Path, processus: int) -> subprocess.CompletedProcess:
+        env = {**os.environ, 'TESTS_PROCESSUS': str(processus)}
+        return subprocess.run([sys.executable, '-B', str(RACINE / 'outils' / 'lancer_tests.py'), '--dossier', str(dossier)],
+                              env=env, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=120)
+
+    def test_une_suite_verte_rend_zero_et_compte_tous_les_tests(self):
+        dossier = self.suite(a={'un': 'pass', 'deux': 'pass'}, b={'trois': 'pass'}, c={'quatre': 'pass'})
+        fait = self.lancer(dossier, 3)
+        self.assertEqual(fait.returncode, 0, fait.stdout + fait.stderr)
+        self.assertIn('Ran 4 tests', fait.stdout)
+
+    def test_un_echec_dans_un_processus_fait_echouer_l_ensemble(self):
+        dossier = self.suite(a={'un': 'pass'}, b={'casse': 'self.fail("voulu")'}, c={'trois': 'pass'})
+        fait = self.lancer(dossier, 3)
+        self.assertEqual(fait.returncode, 1, fait.stdout + fait.stderr)
+        self.assertIn('voulu', fait.stdout + fait.stderr)
+
+    def test_un_seul_processus_donne_le_meme_verdict(self):
+        dossier = self.suite(a={'un': 'pass', 'casse': 'raise ValueError("boum")'})
+        self.assertEqual(self.lancer(dossier, 1).returncode, 1)
+
+    def test_aucun_test_trouve_n_est_pas_un_succes(self):
+        self.assertNotEqual(self.lancer(self.suite(), 2).returncode, 0)
 
 
 if __name__ == '__main__':
