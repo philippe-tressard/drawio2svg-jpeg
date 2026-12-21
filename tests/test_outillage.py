@@ -23,7 +23,6 @@ from pathlib import Path
 from commun import RACINE, CasDeTest
 
 CROCHET = RACINE / '.githooks' / 'pre-commit'
-REFUS = 'Commit refusé'
 INCONNU = 'INCONNU'
 
 
@@ -31,6 +30,7 @@ def environnement_git(accueil: Path) -> dict:
     """Environnement d'un git jetable : rien de celui du poste, et surtout aucune variable GIT_* —
     ces essais tournent aussi depuis le hook pre-commit du dépôt, qui en pose (GIT_DIR, GIT_INDEX_FILE)."""
     base = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
+    base.pop('CLAUDE_CONFIG_DIR', None)   # le poste peut le poser : le hook jugerait alors le vrai script
     base.update(HOME=str(accueil), GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull,
                 GIT_TERMINAL_PROMPT='0', GIT_AUTHOR_NAME='essai', GIT_AUTHOR_EMAIL='essai@example.invalid',
                 GIT_COMMITTER_NAME='essai', GIT_COMMITTER_EMAIL='essai@example.invalid')
@@ -77,99 +77,60 @@ class DepotJetable:
         self.valider(self.autre, 'f', 'deux')
         self.git('push', '-q', 'origin', 'main', dans=self.autre)
 
-    def rendre_origine_injoignable(self):
-        """Hors ligne : l'adresse de l'origine ne mène plus nulle part (rien n'est supprimé : sous Windows,
-        les objets git sont en lecture seule et rmtree échouerait)."""
-        self.git('remote', 'set-url', 'origin', str(self.dossier / 'inexistant.git'))
-
     def commit(self, env=None) -> subprocess.CompletedProcess:
         return self.valider(self.clone, 'g', 'essai', env=env)
 
 
+FAUX_SCRIPT = """#!/bin/sh
+echo "$@" > "{appel}"
+[ {code} = 0 ] || echo "refus du faux script" >&2
+exit {code}
+"""
+
+
 class CrochetPreCommit(CasDeTest):
+    """Le retard sur l'amont se mesure par le script de claude-config (claude-config#836), éprouvé là-bas par
+    de vrais `git commit`. Ici : que le hook l'APPELLE avec la bonne branche, qu'il en suit le verdict, qu'il
+    dit INCONNU quand le script manque, et qu'il n'en garde aucune copie."""
 
     def depot(self, controles: int = 0) -> DepotJetable:
         return DepotJetable(self.dossier_temporaire(), controles)
 
-    def refuse(self, fait) -> bool:
-        return fait.returncode != 0 and REFUS in fait.stderr
+    def faux_script(self, d: DepotJetable, code: int) -> Path:
+        """Un ~/.claude factice, désigné par CLAUDE_CONFIG_DIR : le script note ses arguments et rend `code`."""
+        config = d.dossier / 'config'
+        script = config / 'skills' / 'nouveau-projet' / 'retard-amont.sh'
+        script.parent.mkdir(parents=True)
+        script.write_text(FAUX_SCRIPT.format(appel=d.dossier / 'appel', code=code), encoding='utf-8')
+        script.chmod(0o755)
+        return config
 
-    def test_main_en_retard_est_refusee(self):
+    def test_le_verdict_de_refus_du_script_partage_refuse_le_commit(self):
         d = self.depot()
-        d.origine_avance()
-        fait = d.commit()
-        self.assertTrue(self.refuse(fait), fait.stderr)
-        self.assertIn('1 commit', fait.stderr)
+        fait = d.commit(env={'CLAUDE_CONFIG_DIR': str(self.faux_script(d, 1))})
+        self.assertNotEqual(fait.returncode, 0)
+        self.assertIn('refus du faux script', fait.stderr)
 
-    def test_branche_de_lot_sans_amont_en_retard_est_refusee(self):
-        """Le défaut des tickets 4 et 11 : sans amont, `@{u}` ne mesurait rien et le commit passait."""
+    def test_le_verdict_d_acceptation_laisse_passer_et_la_branche_est_transmise(self):
         d = self.depot()
-        d.origine_avance()
-        d.git('switch', '-q', '-c', 'lot')
-        self.assertNotEqual(d.git('rev-parse', '--abbrev-ref', '@{u}', ok=False).returncode, 0)
-        fait = d.commit()
-        self.assertTrue(self.refuse(fait), fait.stderr)
-
-    def test_branche_de_lot_avec_commits_propres_en_retard_est_refusee(self):
-        d = self.depot()
-        d.git('switch', '-q', '-c', 'lot')
-        d.git('commit', '-q', '--allow-empty', '-m', 'propre', env={'ALLOW_STALE': '1'})
-        d.origine_avance()
-        self.assertTrue(self.refuse(d.commit()))
-
-    def test_branche_a_jour_est_acceptee(self):
-        d = self.depot()
-        d.git('switch', '-q', '-c', 'lot')
-        fait = d.commit()
+        fait = d.commit(env={'CLAUDE_CONFIG_DIR': str(self.faux_script(d, 0))})
         self.assertEqual(fait.returncode, 0, fait.stderr)
+        self.assertEqual((d.dossier / 'appel').read_text(encoding='utf-8').strip(), 'main')
 
-    def test_retard_rattrape_apres_fusion_est_accepte(self):
+    def test_script_partage_absent_se_dit_inconnu_sans_bloquer(self):
         d = self.depot()
         d.origine_avance()
-        d.git('fetch', '-q')
-        d.git('merge', '-q', '--ff-only', 'origin/main')
-        self.assertEqual(d.commit().returncode, 0)
-
-    def test_fusion_de_resynchronisation_est_acceptee(self):
-        """Ce que la fusion apporte n'est pas du retard : sinon elle ne pourrait jamais être validée."""
-        d = self.depot()
-        d.git('switch', '-q', '-c', 'lot')
-        d.valider(d.clone, 'g', 'propre', env={'ALLOW_STALE': '1'})
-        d.origine_avance()
-        d.git('fetch', '-q')
-        d.git('merge', '-q', '--no-commit', '--no-ff', 'origin/main')
-        fait = d.git('commit', '-q', '-m', 'fusion', ok=False)
-        self.assertEqual(fait.returncode, 0, fait.stderr)
-
-    def test_derogation_allow_stale(self):
-        d = self.depot()
-        d.origine_avance()
-        self.assertEqual(d.commit(env={'ALLOW_STALE': '1'}).returncode, 0)
-
-    def test_origine_injoignable_se_dit_et_juge_la_derniere_copie(self):
-        """Hors ligne : le retard déjà connu refuse encore, et le fetch raté se dit (INCONNU)."""
-        d = self.depot()
-        d.origine_avance()
-        d.git('fetch', '-q')
-        d.rendre_origine_injoignable()
-        fait = d.commit()
-        self.assertTrue(self.refuse(fait), fait.stderr)
-        self.assertIn(INCONNU, fait.stderr)
-
-    def test_origine_injoignable_et_a_jour_est_accepte_en_le_disant(self):
-        d = self.depot()
-        d.rendre_origine_injoignable()
-        fait = d.commit()
+        fait = d.commit()   # HOME isolé : pas de ~/.claude
         self.assertEqual(fait.returncode, 0, fait.stderr)
         self.assertIn(INCONNU, fait.stderr)
+        self.assertIn('absent', fait.stderr)
 
-    def test_sans_origin_main_le_retard_est_inconnu_et_dit(self):
-        """Jamais un vert silencieux : sans référence à comparer, le hook le dit."""
-        d = self.depot()
-        d.git('remote', 'remove', 'origin')
-        fait = d.commit()
-        self.assertEqual(fait.returncode, 0, fait.stderr)
-        self.assertIn(INCONNU, fait.stderr)
+    def test_le_hook_ne_garde_aucune_copie_du_controle(self):
+        code = [ligne for ligne in CROCHET.read_text(encoding='utf-8').splitlines()
+                if ligne.strip() and not ligne.lstrip().startswith('#')]
+        self.assertTrue(any('retard-amont.sh' in ligne for ligne in code))
+        for copie in ('git fetch', 'rev-list --count', '@{u}', '@{upstream}'):
+            self.assertFalse(any(copie in ligne for ligne in code), f'copie du contrôle : {copie}')
 
     def test_controles_rapides_en_ecart_refusent(self):
         d = self.depot(controles=1)
