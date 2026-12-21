@@ -40,6 +40,7 @@ contraire.
 | Sauts de ligne d'une page | 10 millions d'essais de croisement, quelque 2 000 arêtes à sauts (draw.io : 150 millions) | arêtes suivantes peintes sans saut, signalé |
 | Côté d'un JPEG | 65 535 pixels (limite du format) | erreur, code 2 : réduire `--echelle` |
 | Surface d'un JPEG | 400 millions de pixels (1,2 Go de mémoire) | erreur, code 2 |
+| Images embarquées gardées à la taille du rendu (une même image n'est traitée qu'une fois) | 128 Mo en plus de la toile ; au-delà, la plus anciennement servie est oubliée | recalculée à chaque occurrence |
 | Texte dans le JPEG | 16 384 pixels de haut sur la toile | non dessiné, signalé |
 | Balises HTML imbriquées dans un libellé | 120 | mises à plat |
 | Motif de tirets | 100 000 périodes par tracé | tracé plein |

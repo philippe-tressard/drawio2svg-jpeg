@@ -31,7 +31,7 @@ PIXELS_IMAGE_MAX = 25_000_000   # plus grande image embarquée décodée : 4 oct
 # Les seuls décodeurs offerts à une image embarquée. Pillow reconnaît seul le format d'un contenu, quel
 # que soit le type qu'il déclare : sans cette liste, il ouvrirait aussi de l'EPS, qui lance Ghostscript.
 FORMATS_IMAGE = ('PNG', 'JPEG', 'GIF', 'WEBP', 'BMP')
-CACHE_IMAGES_OCTETS = 256 * 2 ** 20    # images embarquées gardées à la taille du rendu, 4 octets par pixel ; 0 : aucun cache
+CACHE_IMAGES_OCTETS = 128 * 2 ** 20    # images embarquées gardées à la taille du rendu, 4 octets par pixel ; 0 : aucun cache
 
 
 class _CacheImages:

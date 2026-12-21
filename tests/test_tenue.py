@@ -204,7 +204,8 @@ def _distincts(noms) -> list:
 def fonctions_sans_appelant(paquet: list, lecteurs: list, racine: Path) -> list:
     """(fichier, nom) des fonctions de niveau module de `paquet` que ni `paquet` ni `lecteurs` ne citent :
     un nom lu comme variable, comme attribut, importé, ou écrit en chaîne (table de dispatch, `__all__`).
-    Les tests ne comptent pas : ce qu'un seul test emprunte n'a pas d'appelant dans le programme."""
+    Les tests ne comptent pas : ce qu'un seul test emprunte n'a pas d'appelant dans le programme.
+    Limites : un attribut de même nom sur un autre objet, ou un appel récursif, compte comme une citation."""
     arbres = {f: ast.parse(f.read_text(encoding='utf-8')) for f in {*paquet, *lecteurs}}
     cites = set()
     for arbre in arbres.values():
