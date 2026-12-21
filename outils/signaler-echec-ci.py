@@ -93,7 +93,7 @@ def pas_par_job(texte: str) -> dict:
 
 def _pas(lignes: list) -> list:
     """Les pas d'un job : à partir de `steps:`, une entrée par ligne « - » au niveau du premier tiret."""
-    pos = next((i for i, l in enumerate(lignes) if l.strip() == 'steps:'), None)
+    pos = next((i for i, l in enumerate(lignes) if re.fullmatch(r'steps:\s*(#.*)?', l.strip())), None)
     if pos is None:
         return []
     niveau_steps, pas, niveau_tiret = _retrait(lignes[pos]), [], None

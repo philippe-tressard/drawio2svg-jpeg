@@ -252,6 +252,9 @@ class AlerteDEchecDeLaCI(CasDeTest):
         sain = WORKFLOW_SAIN.replace('\n      - ', '\n    - ').replace('\n        ', '\n      ')
         self.assertEqual(self.sans_alerte(sain), [])
 
+    def test_steps_suivi_d_un_commentaire(self):
+        self.assertEqual(self.sans_alerte(WORKFLOW_SAIN.replace('    steps:\n', '    steps: # les pas\n')), [])
+
     def test_job_sans_pas(self):
         """Un job qui appelle un workflow réutilisable n'a pas de pas : il n'a donc pas d'alerte."""
         self.assertEqual(self.sans_alerte(WORKFLOW_SAIN + '  appelle:\n    uses: ./.github/workflows/x.yml\n'), ['appelle'])

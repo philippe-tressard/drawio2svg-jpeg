@@ -168,7 +168,7 @@ class _NomsLocauxNormalises(ast.NodeTransformer):
 def _forme_normalisee(fonction) -> str:
     """Le corps de `fonction`, sans docstring, variables locales renommées, sous forme de texte comparable."""
     corps = fonction.body[1:] if ast.get_docstring(fonction) else fonction.body
-    locaux = {a.arg for a in ast.walk(fonction.args) if isinstance(a, ast.arg)}
+    locaux = {a.arg for a in ast.walk(fonction) if isinstance(a, ast.arg)}     # y compris ceux des lambdas
     locaux |= {n.id for instruction in corps for n in ast.walk(instruction)
                if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del))}
     normalisateur = _NomsLocauxNormalises(locaux)
@@ -320,6 +320,14 @@ class ControlesQuiSaventEchouer(CasDeTest):
         racine = self.depot_fautif()
         lisibles = [f for f in fichiers_python(racine, ['paquet']) if f.name == 'e.py']
         self.assertEqual(lisible(corps_recopies(lisibles, racine)), [])
+
+    def test_variables_de_lambda_renommees_detectees(self):
+        racine = self.depot_fautif()
+        corps = '    ordre = sorted(valeurs, key=lambda v: v[0])\n    return [t for t in ordre if t[1] > seuil]\n'
+        (racine / 'paquet' / 'l.py').write_text('def un(valeurs, seuil):\n' + corps + '\n\ndef deux(valeurs, seuil):\n'
+                                                + corps.replace('lambda v: v[0]', 'lambda w: w[0]'), encoding='utf-8')
+        self.assertEqual(lisible(corps_recopies([racine / 'paquet' / 'l.py'], racine)),
+                         [['paquet/l.py:deux', 'paquet/l.py:un']])
 
     def test_corps_jumeaux_d_un_meme_fichier_detectes(self):
         racine = self.depot_fautif()
