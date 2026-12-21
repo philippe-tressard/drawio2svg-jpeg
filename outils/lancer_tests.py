@@ -92,7 +92,7 @@ def lancer(dossier: Path, options: list) -> int:
         return 1
     processus = int(os.environ.get('TESTS_PROCESSUS') or min(PROCESSUS_PAR_DEFAUT, os.cpu_count() or 1))
     groupes = [g for g in repartir(ids, POIDS, max(1, min(processus, len(ids)))) if g]
-    sorties, joues, echec = [], 0, False
+    joues, echec = 0, False
     with tempfile.TemporaryDirectory(prefix='d2i-lanceur-') as temporaire:
         travaux = []
         for numero, groupe in enumerate(groupes, 1):
@@ -104,13 +104,19 @@ def lancer(dossier: Path, options: list) -> int:
                 travaux.append((numero, groupe, sortie, subprocess.Popen(
                     commande, stdout=fichier, stderr=subprocess.STDOUT,
                     env={**os.environ, 'PYTHONIOENCODING': 'utf-8'})))
-        for numero, groupe, sortie, travail in travaux:
-            code = travail.wait()
-            texte = sortie.read_text(encoding='utf-8', errors='replace')
-            print(f'── processus {numero}/{len(groupes)} : {len(groupe)} tests, code {code}')
-            print(texte if (code or options) else '\n'.join(texte.splitlines()[-4:]))
-            echec |= code != 0
-            joues += sum(int(n) for n in re.findall(r'^Ran (\d+) tests?', texte, re.M))
+        try:
+            for numero, groupe, sortie, travail in travaux:
+                code = travail.wait()
+                texte = sortie.read_text(encoding='utf-8', errors='replace')
+                print(f'── processus {numero}/{len(groupes)} : {len(groupe)} tests, code {code}')
+                print(texte if (code or options) else '\n'.join(texte.splitlines()[-4:]))
+                echec |= code != 0
+                joues += sum(int(n) for n in re.findall(r'^Ran (\d+) tests?', texte, re.M))
+        finally:        # le lanceur tombé n'abandonne pas ses processus (et Windows ne supprime pas un fichier ouvert)
+            for _, _, _, travail in travaux:
+                if travail.poll() is None:
+                    travail.kill()
+                    travail.wait()
     if joues != len(ids):
         print(f'ÉCHEC : {joues} tests joués pour {len(ids)} trouvés — un test s\'est perdu en route', file=sys.stderr)
         echec = True
@@ -120,6 +126,8 @@ def lancer(dossier: Path, options: list) -> int:
 
 
 def main() -> int:
+    for flux in (sys.stdout, sys.stderr):    # console Windows en cp1252 : un trait ne doit pas tuer le lanceur
+        flux.reconfigure(errors='replace')
     p = argparse.ArgumentParser(description='Lance la suite de tests en plusieurs processus.')
     p.add_argument('--dossier', type=Path, default=Path(__file__).resolve().parent.parent / 'tests')
     p.add_argument('--travailleur', type=Path, help='(interne) fichier des tests à jouer dans ce processus')

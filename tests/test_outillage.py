@@ -444,8 +444,8 @@ class LanceurDeTests(CasDeTest):
                     f'    def test_{n}(self):\n        {c}\n' for n, c in corps.items()), encoding='utf-8')
         return dossier
 
-    def lancer(self, dossier: Path, processus: int) -> subprocess.CompletedProcess:
-        env = {**os.environ, 'TESTS_PROCESSUS': str(processus)}
+    def lancer(self, dossier: Path, processus: int, **env_en_plus) -> subprocess.CompletedProcess:
+        env = {**os.environ, 'TESTS_PROCESSUS': str(processus), **env_en_plus}
         return subprocess.run([sys.executable, '-B', str(RACINE / 'outils' / 'lancer_tests.py'), '--dossier', str(dossier)],
                               env=env, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=120)
 
@@ -464,6 +464,13 @@ class LanceurDeTests(CasDeTest):
     def test_un_seul_processus_donne_le_meme_verdict(self):
         dossier = self.suite(a={'un': 'pass', 'casse': 'raise ValueError("boum")'})
         self.assertEqual(self.lancer(dossier, 1).returncode, 1)
+
+    def test_une_console_qui_ne_connait_pas_les_traits_ne_fait_pas_tomber_le_lanceur(self):
+        """Windows écrit en cp1252 : le lanceur y a levé UnicodeEncodeError avant d'attendre ses processus (#17)."""
+        dossier = self.suite(a={'un': 'pass'}, b={'deux': 'pass'})
+        fait = self.lancer(dossier, 2, PYTHONIOENCODING='cp1252', PYTHONUTF8='0')
+        self.assertEqual(fait.returncode, 0, fait.stdout + fait.stderr)
+        self.assertIn('Ran 2 tests', fait.stdout)
 
     def test_aucun_test_trouve_n_est_pas_un_succes(self):
         self.assertNotEqual(self.lancer(self.suite(), 2).returncode, 0)
