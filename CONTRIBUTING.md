@@ -42,7 +42,9 @@ sh outils/controles.sh
 ```
 
 La dernière commande lance tous les contrôles du dépôt (tests, scripts, licences) ; l'intégration
-continue lance exactement ce script, sous Linux, macOS et Windows. Une demande de fusion décrit le
+continue lance exactement ce script, sous Linux, macOS et Windows. Les tests se répartissent sur
+quatre processus (`outils/lancer_tests.py` ; `TESTS_PROCESSUS=1` pour un seul, par exemple pour lire une
+trace). Une demande de fusion décrit le
 comportement qui change et apporte le test qui le prouve.
 
 Les règles du projet tiennent en neuf points, dans [CLAUDE.md](CLAUDE.md) (« Ce qui est propre à ce
