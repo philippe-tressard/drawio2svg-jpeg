@@ -71,6 +71,11 @@ class DepotJetable:
         self.valider(self.autre, 'f', 'deux')
         self.git('push', '-q', 'origin', 'main', dans=self.autre)
 
+    def rendre_origine_injoignable(self):
+        """Hors ligne : l'adresse de l'origine ne mène plus nulle part (rien n'est supprimé : sous Windows,
+        les objets git sont en lecture seule et rmtree échouerait)."""
+        self.git('remote', 'set-url', 'origin', str(self.dossier / 'inexistant.git'))
+
     def commit(self, env=None) -> subprocess.CompletedProcess:
         return self.valider(self.clone, 'g', 'essai', env=env)
 
@@ -140,14 +145,14 @@ class CrochetPreCommit(CasDeTest):
         d = self.depot()
         d.origine_avance()
         d.git('fetch', '-q')
-        shutil.rmtree(d.origine)
+        d.rendre_origine_injoignable()
         fait = d.commit()
         self.assertTrue(self.refuse(fait), fait.stderr)
         self.assertIn(INCONNU, fait.stderr)
 
     def test_origine_injoignable_et_a_jour_est_accepte_en_le_disant(self):
         d = self.depot()
-        shutil.rmtree(d.origine)
+        d.rendre_origine_injoignable()
         fait = d.commit()
         self.assertEqual(fait.returncode, 0, fait.stderr)
         self.assertIn(INCONNU, fait.stderr)
