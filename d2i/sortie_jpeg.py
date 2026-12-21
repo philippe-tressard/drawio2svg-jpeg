@@ -7,9 +7,11 @@ et ce qui se compose par calque : opacités, dégradés, ombres, images, libell�
 """
 from __future__ import annotations
 
+import hashlib
 import io
 import math
 import warnings
+from collections import OrderedDict
 
 from PIL import Image, ImageColor, ImageFilter
 
@@ -29,6 +31,30 @@ PIXELS_IMAGE_MAX = 25_000_000   # plus grande image embarquée décodée : 4 oct
 # Les seuls décodeurs offerts à une image embarquée. Pillow reconnaît seul le format d'un contenu, quel
 # que soit le type qu'il déclare : sans cette liste, il ouvrirait aussi de l'EPS, qui lance Ghostscript.
 FORMATS_IMAGE = ('PNG', 'JPEG', 'GIF', 'WEBP', 'BMP')
+CACHE_IMAGES_OCTETS = 256 * 2 ** 20    # images embarquées gardées à la taille du rendu, 4 octets par pixel ; 0 : aucun cache
+
+
+class _CacheImages:
+    """Images embarquées décodées et mises à la taille de la toile, pour la durée d'UN rendu : la même image à
+    la même taille n'est traitée qu'une fois, qu'elle revienne dans le diagramme ou dans chaque bande. Au-delà
+    du budget d'octets, la plus anciennement servie est oubliée."""
+
+    def __init__(self, budget: int):
+        self.budget, self.octets, self._entrees = budget, 0, OrderedDict()
+
+    def obtenir(self, cle, produire):
+        if cle in self._entrees:
+            self._entrees.move_to_end(cle)
+            return self._entrees[cle]
+        image = produire()
+        poids = image.width * image.height * 4
+        if poids <= self.budget:
+            self._entrees[cle] = image
+            self.octets += poids
+            while self.octets > self.budget:
+                ancienne = self._entrees.popitem(last=False)[1]
+                self.octets -= ancienne.width * ancienne.height * 4
+        return image
 
 
 def _attenuer(masque, opacite: float):
@@ -36,9 +62,11 @@ def _attenuer(masque, opacite: float):
 
 
 class _Rendu:
-    def __init__(self, scene, mesureur, k: float, taille: tuple, fond: str, haut: int = 0):
-        """Toile de `taille` pixels dont la première rangée est la rangée `haut` de l'image entière."""
+    def __init__(self, scene, mesureur, k: float, taille: tuple, fond: str, haut: int = 0, cache: _CacheImages | None = None):
+        """Toile de `taille` pixels dont la première rangée est la rangée `haut` de l'image entière ;
+        `cache` est celui du rendu entier, que toutes ses bandes se partagent."""
         self.journal, self.mesureur, self.k = scene.journal, mesureur, k
+        self.cache = cache if cache is not None else _CacheImages(CACHE_IMAGES_OCTETS)
         self._couleurs = {}
         self.image = Image.new('RGB', taille, self.couleur(fond))
         self.peintre = Peintre(self.image, k, 0, haut)
@@ -160,7 +188,14 @@ class _Rendu:
             if source.width * source.height > PIXELS_IMAGE_MAX:
                 raison = f'{source.width} × {source.height} pixels, plus de {PIXELS_IMAGE_MAX // 10 ** 6} millions'
             else:
-                source = source.convert('RGBA')
+                x, y, l, h = e.x, e.y, e.l, e.h
+                if e.proportions:           # ajustée dans la boîte et centrée, sans déformation
+                    f = min(l / source.width, h / source.height)
+                    x, y, l, h = x + (l - source.width * f) / 2, y + (h - source.height * f) / 2, source.width * f, source.height * f
+                taille = (max(1, round(l * self.k)), max(1, round(h * self.k)))
+                # Décodée et mise à la taille une fois par rendu : la même image revient dans le diagramme, et dans chaque bande.
+                source = self.cache.obtenir((hashlib.sha1(e.donnees).digest(), taille),
+                                            lambda: source.convert('RGBA').resize(taille, Image.LANCZOS))
         except Image.DecompressionBombError:
             raison = f'plus de {PIXELS_IMAGE_MAX // 10 ** 6} millions de pixels'
         except (OSError, ValueError):
@@ -168,12 +203,8 @@ class _Rendu:
         if raison:
             self.journal.avertir(f'image {e.mime[:40]} non dessinée dans le JPEG : {raison}')
             return
-        x, y, l, h = e.x, e.y, e.l, e.h
-        if e.proportions:           # ajustée dans la boîte et centrée, sans déformation
-            f = min(l / source.width, h / source.height)
-            x, y, l, h = x + (l - source.width * f) / 2, y + (h - source.height * f) / 2, source.width * f, source.height * f
-        source = source.resize((max(1, round(l * self.k)), max(1, round(h * self.k))), Image.LANCZOS)
         if e.opacite < 1:
+            source = source.copy()          # l'entrée du cache sert encore : on n'y touche pas
             source.putalpha(_attenuer(source.getchannel('A'), e.opacite))
         if e.transformation is None:
             px, py = self.peintre.bord(x, y)
@@ -286,8 +317,10 @@ def rendre(scene, mesureur, echelle: float, pixels_bande: int = PIXELS_BANDE):
                          'réduire l\'échelle')
     k = largeur * s / scene.largeur
 
+    cache = _CacheImages(CACHE_IMAGES_OCTETS)
+
     def bande(y0: int, y1: int):
-        rendu = _Rendu(scene, mesureur, k, (largeur * s, (y1 - y0) * s), fond, y0 * s)
+        rendu = _Rendu(scene, mesureur, k, (largeur * s, (y1 - y0) * s), fond, y0 * s, cache)
         rendu.elements([scene.racine])
         return rendu.image.reduce(s)
 
