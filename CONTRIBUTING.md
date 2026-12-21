@@ -49,7 +49,8 @@ Les règles du projet tiennent en neuf points, dans [CLAUDE.md](CLAUDE.md) (« C
 projet ») : elles valent pour une personne comme pour un assistant. Ce qui surprend le plus : une
 règle de dessin se **porte** depuis les sources de draw.io, elle ne s'ajuste pas à l'œil ; une
 conversion n'ouvre **aucune** connexion réseau. Les tests de tenue refusent en outre un fichier
-Python de plus de 500 lignes, et une fonction recopiée d'un fichier à l'autre.
+Python de plus de 500 lignes, une fonction recopiée (même dans un seul fichier) et tout import
+hors de leur liste blanche de modules.
 [docs/FONCTIONNEMENT.md](docs/FONCTIONNEMENT.md) décrit l'architecture, module par module.
 
 ## Licence des contributions

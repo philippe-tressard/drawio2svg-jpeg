@@ -313,8 +313,8 @@ Le détail, module par module : [docs/FONCTIONNEMENT.md](docs/FONCTIONNEMENT.md)
 
 ## Confidentialité et sécurité
 
-- **Aucun réseau pendant une conversion.** Le code du convertisseur n'importe aucun module réseau ;
-  un test le vérifie. Une image externe (`http://…`) n'est jamais chargée : elle est signalée.
+- **Aucun réseau pendant une conversion.** Le code du convertisseur n'importe que des modules d'une liste blanche
+  (aucun réseau, aucun lancement de processus) ; un test le vérifie. Une image externe (`http://…`) n'est jamais chargée : elle est signalée.
 - **Le service HTTP est facultatif, et fermé par défaut.** Seul `drawio2img_service.py` écoute le
   réseau, et seulement si on le lance. Sans jeton, il refuse d'écouter ailleurs que sur la boucle
   locale ; il ne reçoit que des octets à convertir, jamais un chemin ; ses routes sont une table

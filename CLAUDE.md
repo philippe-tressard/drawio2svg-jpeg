@@ -23,7 +23,8 @@ Bonnes pratiques valables pour tous les projets : `~/.claude/standards/` (routag
 ## Ce qui est propre à ce projet
 
 1. **Aucun réseau pendant une conversion.** `d2i/`, `comparaison/`, `drawio2img.py` et
-   `comparer.py` n'importent aucun module réseau ni `subprocess` (test de tenue). Seul
+   `comparer.py` n'importent que les modules de la liste blanche de `tests/test_tenue.py` (aucun module réseau,
+   ni `subprocess`, ni appel `os.system`/`popen`/`exec*`) : un module de plus s'y ajoute après lecture. Seul
    `outils/telecharger_bibliotheque.py` télécharge, à l'installation ; seul
    `drawio2img_service.py` écoute, et il n'ouvre lui-même aucune connexion.
 2. **Fidélité = port des sources.** Une règle de dessin se lit dans les sources de draw.io et de
