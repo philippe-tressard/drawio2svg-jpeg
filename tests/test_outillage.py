@@ -255,6 +255,37 @@ class AlerteDEchecDeLaCI(CasDeTest):
     def test_steps_suivi_d_un_commentaire(self):
         self.assertEqual(self.sans_alerte(WORKFLOW_SAIN.replace('    steps:\n', '    steps: # les pas\n')), [])
 
+    def declencheur(self, on: str):
+        return self.signaleur.declencheur_push_non_signale(f'name: CI\non:\n{on}jobs:\n  j:\n    steps:\n      - run: x\n')
+
+    def test_push_limite_a_la_branche_principale_est_signale(self):
+        for on in ('  push:\n    branches: [main]\n  pull_request:\n', '  push:\n    branches:\n      - main\n',
+                   "  push:\n    branches: ['main']\n", '  pull_request:\n', '  schedule:\n    - cron: "0 3 * * 1"\n',
+                   '  workflow_dispatch:\n', '  push:\n      branches: [main]\n'):
+            with self.subTest(on=on):
+                self.assertIsNone(self.declencheur(on))
+
+    def test_push_qui_peut_tourner_hors_de_la_branche_principale_est_releve(self):
+        """L'alerte ne parle que de refs/heads/main : un rouge sur une étiquette ou une autre branche resterait muet."""
+        for on in ('  push:\n', '  push:\n  pull_request:\n', '  push:\n    branches: [main, dev]\n',
+                   "  push:\n    branches: ['**']\n", '  push:\n    branches-ignore: [dev]\n',
+                   '  push:\n    tags: ["v*"]\n', '  push:\n    branches: [main]\n    tags: ["v*"]\n',
+                   '  push:\n    branches:\n      - main\n      - release\n'):
+            with self.subTest(on=on):
+                self.assertIsNotNone(self.declencheur(on))
+
+    def test_forme_en_ligne_du_declencheur(self):
+        for ligne, releve in (('on: push', True), ('on: [push, pull_request]', True), ('on: pull_request', False),
+                              ('on: {push: {branches: [main]}}', True)):
+            with self.subTest(ligne=ligne):
+                resultat = self.signaleur.declencheur_push_non_signale(f'{ligne}\njobs:\n  j:\n    steps:\n      - run: x\n')
+                self.assertEqual(resultat is not None, releve)
+
+    def test_un_declencheur_non_signale_fait_echouer_verifier(self):
+        code, message = self.verifier(ci__yml=WORKFLOW_SAIN.replace('    branches: [main]\n', ''))
+        self.assertEqual(code, 1)
+        self.assertIn('push', message)
+
     def test_job_sans_pas(self):
         """Un job qui appelle un workflow réutilisable n'a pas de pas : il n'a donc pas d'alerte."""
         self.assertEqual(self.sans_alerte(WORKFLOW_SAIN + '  appelle:\n    uses: ./.github/workflows/x.yml\n'), ['appelle'])
