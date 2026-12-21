@@ -11,7 +11,7 @@ import math
 import re
 from collections import namedtuple
 
-from .chemin_svg import LONGUEUR_MAX, essayer, lire_transformation, longueur, part, references
+from .chemin_svg import LONGUEUR_MAX, REFERENCE_EXTERNE, essayer, lire_transformation, longueur, part, references
 from .geometrie_plane import boite_exacte
 from .scene import Degrade, appliquer, produit
 
@@ -118,18 +118,18 @@ def _tirets(texte: str):
     return tuple(v) if any(v[1::2]) and any(v) else None    # sans aucun vide, ou tout nul : trait plein
 
 
-_LECTEURS = {
-    'fill': lire_peinture, 'stroke': lire_peinture, 'color': lire_couleur,
-    'stroke-width': _epaisseur, 'stroke-dasharray': _tirets,
-    'stroke-linecap': _mot('butt', 'round', 'square'), 'stroke-linejoin': _mot('miter', 'round', 'bevel'),
-    'fill-rule': _mot('nonzero', 'evenodd'), 'fill-opacity': part, 'stroke-opacity': part,
-    'visibility': _mot('visible', 'hidden', 'collapse'),
+# Une propriété SVG lue : nom → (lecteur de sa valeur, valeur initiale). Les deux tables dont le reste du
+# code se sert en sont tirées : une propriété ne peut pas avoir un lecteur sans valeur initiale.
+PROPRIETES_LUES = {
+    'fill': (lire_peinture, NOIR), 'stroke': (lire_peinture, None), 'color': (lire_couleur, NOIR),
+    'stroke-width': (_epaisseur, 1.0), 'stroke-dasharray': (_tirets, None),
+    'stroke-linecap': (_mot('butt', 'round', 'square'), 'butt'),
+    'stroke-linejoin': (_mot('miter', 'round', 'bevel'), 'miter'),
+    'fill-rule': (_mot('nonzero', 'evenodd'), 'nonzero'), 'fill-opacity': (part, 1.0), 'stroke-opacity': (part, 1.0),
+    'visibility': (_mot('visible', 'hidden', 'collapse'), 'visible'),
 }
-INITIAL = {
-    'fill': NOIR, 'stroke': None, 'color': NOIR, 'stroke-width': 1.0, 'stroke-dasharray': None,
-    'stroke-linecap': 'butt', 'stroke-linejoin': 'miter', 'fill-rule': 'nonzero',
-    'fill-opacity': 1.0, 'stroke-opacity': 1.0, 'visibility': 'visible',
-}
+_LECTEURS = {nom: lecteur for nom, (lecteur, _) in PROPRIETES_LUES.items()}
+INITIAL = {nom: initial for nom, (_, initial) in PROPRIETES_LUES.items()}
 # Propriétés qui changeraient le rendu et que le moteur ne sait pas honorer, avec leur valeur sans effet.
 _NON_GEREES = dict.fromkeys(('clip-path', 'mask', 'filter', 'marker', 'marker-start', 'marker-mid', 'marker-end',
                              'vector-effect'), 'none')
@@ -207,7 +207,7 @@ class Nuancier:
         if peinture.cible.startswith('#'):
             self.avertir(f'peinture introuvable ou non gérée : {peinture.cible[:LONGUEUR_MAX]}')
         else:
-            self.avertir('référence externe ignorée')
+            self.avertir(REFERENCE_EXTERNE)
         return self.resoudre(peinture.repli, courante, ctm, cmds, vue)
 
     def _degrade(self, noeud, ctm: tuple, cmds: list, vue: tuple) -> tuple:

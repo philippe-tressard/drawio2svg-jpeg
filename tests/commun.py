@@ -89,9 +89,6 @@ class JournalTemoin:
     def avertir(self, message):
         self.messages.append(message)
 
-    def hors_entree(self, *args):
-        self.messages.append(f'hors entrée : {args}')
-
 
 def bilan_des_couples(titre: str, couples) -> Bilan:
     """Bilan d'une liste de (libellé, obtenu, attendu) : une vérification d'égalité par couple."""

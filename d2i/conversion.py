@@ -37,6 +37,9 @@ FORMATS = ('svg', 'jpg')
 TEXTES = ('drawio', 'natif')
 THEMES = ('adaptatif', 'clair')
 ECHELLE_MAX = 16
+TEXTE_DEFAUT, THEME_DEFAUT = TEXTES[0], THEMES[0]      # réglages sans demande : lus par la commande, le service, les signatures
+ECHELLE_DEFAUT = 1.0
+QUALITE_DEFAUT = 92
 QUALITE_MAX = 95                # au-delà, Pillow désactive la quantification : fichiers énormes, gain nul
 SUFFIXES = ('.drawio.svg', '.drawio.png', '.drawio', '.xml')    # retirés du nom d'entrée pour nommer les sorties
 PROFONDEUR_ORDINAIRE = 100      # imbrication de cellules que la pile d'appels ordinaire supporte largement
@@ -103,8 +106,8 @@ def _qualite(valeur) -> None:
         raise ValueError(f'qualite : « {valeur} » refusé — attendu : un entier de 1 à {QUALITE_MAX}')
 
 
-def verifier_reglages(*, texte: str = 'drawio', theme: str = 'adaptatif', echelle: float = 1.0,
-                      qualite: int = 92) -> None:
+def verifier_reglages(*, texte: str = TEXTE_DEFAUT, theme: str = THEME_DEFAUT, echelle: float = ECHELLE_DEFAUT,
+                      qualite: int = QUALITE_DEFAUT) -> None:
     """Lève ValueError si un réglage de sortie est refusé — avant tout travail, pour qui veut
     distinguer une demande mal formée d'un défaut de conversion."""
     _parmi('texte', texte, TEXTES)
@@ -156,7 +159,7 @@ class Page:
         """Ce qui manque au dessin par un défaut du programme : s'il y en a, la sortie est incomplète."""
         return list(self.scene.journal.erreurs)
 
-    def svg(self, texte: str = 'drawio', theme: str = 'adaptatif') -> str:
+    def svg(self, texte: str = TEXTE_DEFAUT, theme: str = THEME_DEFAUT) -> str:
         """Le SVG de la page. `texte` : « drawio » (HTML embarqué, comme draw.io) ou « natif » (<text>) ;
         `theme` : « adaptatif » (suit le thème clair ou sombre) ou « clair »."""
         _parmi('texte', texte, TEXTES)
@@ -178,7 +181,7 @@ class Page:
         except ValueError as e:         # image trop grande pour un JPEG ou pour la mémoire
             raise ErreurSortie(str(e)) from None
 
-    def jpeg(self, echelle: float = 1.0, qualite: int = 92) -> bytes:
+    def jpeg(self, echelle: float = ECHELLE_DEFAUT, qualite: int = QUALITE_DEFAUT) -> bytes:
         """Le JPEG de la page, en octets ; `qualite` de 1 à 95."""
         _qualite(qualite)
         from .sortie_jpeg import encoder_jpeg
@@ -303,8 +306,8 @@ def _polices(mesureur) -> dict:
 
 
 def convertir(entree, sortie='sortie', *, page: int = 1, toutes_les_pages: bool = False, formats=FORMATS,
-              texte: str = 'drawio', theme: str = 'adaptatif', echelle: float = 1.0, qualite: int = 92,
-              bibliotheque=None, suivi=None) -> Resultat:
+              texte: str = TEXTE_DEFAUT, theme: str = THEME_DEFAUT, echelle: float = ECHELLE_DEFAUT,
+              qualite: int = QUALITE_DEFAUT, bibliotheque=None, suivi=None) -> Resultat:
     """Écrit dans le dossier `sortie` le SVG et le JPEG du fichier `entree`, et un rapport JSON.
 
     Une page : `NOM.svg`, `NOM.jpg` ; avec `toutes_les_pages`, des fichiers suffixés -1, -2…

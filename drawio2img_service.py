@@ -43,7 +43,8 @@ from urllib.parse import parse_qsl
 
 from d2i import ErreurLecture, ErreurSortie, __version__, lire, lire_tout
 from d2i.composition import mode_strict
-from d2i.conversion import decrire, verifier_reglages
+from d2i.conversion import (ECHELLE_DEFAUT, QUALITE_DEFAUT, TEXTE_DEFAUT, THEME_DEFAUT, decrire,
+                            verifier_reglages)
 from drawio2img import sorties_tolerantes
 
 ADRESSE, PORT = '127.0.0.1', 8765
@@ -70,10 +71,10 @@ ENTETES_FIXES = {'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff
 PARAMETRES = {
     'format': (re.compile('|'.join(TYPES)), str, 'svg', ' ou '.join(TYPES)),
     'page': (re.compile('[1-9][0-9]{0,5}'), int, 1, 'un numéro à partir de 1'),
-    'echelle': (re.compile(r'[0-9]{1,2}(\.[0-9]{1,3})?'), float, 1.0, 'un nombre, comme 2 ou 1.5'),
-    'qualite': (re.compile('[0-9]{1,3}'), int, 92, 'un entier'),
-    'texte': (re.compile('[a-z]{1,16}'), str, 'drawio', 'un mot'),
-    'theme': (re.compile('[a-z]{1,16}'), str, 'adaptatif', 'un mot'),
+    'echelle': (re.compile(r'[0-9]{1,2}(\.[0-9]{1,3})?'), float, ECHELLE_DEFAUT, 'un nombre, comme 2 ou 1.5'),
+    'qualite': (re.compile('[0-9]{1,3}'), int, QUALITE_DEFAUT, 'un entier'),
+    'texte': (re.compile('[a-z]{1,16}'), str, TEXTE_DEFAUT, 'un mot'),
+    'theme': (re.compile('[a-z]{1,16}'), str, THEME_DEFAUT, 'un mot'),
 }
 
 

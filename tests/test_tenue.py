@@ -201,6 +201,26 @@ def _distincts(noms) -> list:
     return [nom if i == 1 else f'{nom}#{i}' for nom in vus for i in range(1, vus[nom] + 1)]
 
 
+def fonctions_sans_appelant(paquet: list, lecteurs: list, racine: Path) -> list:
+    """(fichier, nom) des fonctions de niveau module de `paquet` que ni `paquet` ni `lecteurs` ne citent :
+    un nom lu comme variable, comme attribut, importé, ou écrit en chaîne (table de dispatch, `__all__`).
+    Les tests ne comptent pas : ce qu'un seul test emprunte n'a pas d'appelant dans le programme."""
+    arbres = {f: ast.parse(f.read_text(encoding='utf-8')) for f in {*paquet, *lecteurs}}
+    cites = set()
+    for arbre in arbres.values():
+        for n in ast.walk(arbre):
+            if isinstance(n, ast.Name):
+                cites.add(n.id)
+            elif isinstance(n, ast.Attribute):
+                cites.add(n.attr)
+            elif isinstance(n, ast.alias):
+                cites.add(n.name.split('.')[-1])
+            elif isinstance(n, ast.Constant) and isinstance(n.value, str) and n.value.isidentifier():
+                cites.add(n.value)
+    return sorted((relatif(f, racine), n.name) for f in paquet for n in arbres[f].body
+                  if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name not in cites)
+
+
 def lisible(groupes) -> list:
     return sorted(sorted(groupe) for groupe in groupes)
 
@@ -226,6 +246,12 @@ class Tenue(CasDeTest):
 
     def test_aucun_appel_de_processus(self):
         self.assertEqual(sorted(appels_de_processus(self.perimetre(SANS_RESEAU), RACINE)), [])
+
+    def test_toute_fonction_de_d2i_a_un_appelant(self):
+        """Ce qui n'a plus d'appelant se retire (standards/02 §5) : le nom est cité ailleurs que dans sa définition."""
+        paquet = self.perimetre(('d2i',))
+        lecteurs = self.perimetre(('comparaison', 'drawio2img.py', 'drawio2img_service.py', 'comparer.py', 'outils'))
+        self.assertEqual(fonctions_sans_appelant(paquet, lecteurs, RACINE), [])
 
     def test_la_liste_blanche_n_a_pas_d_entree_morte(self):
         """Un module permis que plus personne n'importe n'a plus de raison de l'être."""
@@ -328,6 +354,15 @@ class ControlesQuiSaventEchouer(CasDeTest):
                                                 + corps.replace('lambda v: v[0]', 'lambda w: w[0]'), encoding='utf-8')
         self.assertEqual(lisible(corps_recopies([racine / 'paquet' / 'l.py'], racine)),
                          [['paquet/l.py:deux', 'paquet/l.py:un']])
+
+    def test_fonction_sans_appelant_detectee(self):
+        racine = self.depot_fautif()
+        (racine / 'paquet' / 'morte.py').write_text(
+            'def vivante():\n    return 1\n\n\ndef morte():\n    return 2\n\n\ndef par_chaine():\n    return 3\n\n\n'
+            'def par_import():\n    return 4\n\n\nTABLE = {"x": "par_chaine"}\nvivante()\n', encoding='utf-8')
+        (racine / 'paquet' / 'lecteur.py').write_text('from morte import par_import\n', encoding='utf-8')
+        self.assertEqual(fonctions_sans_appelant([racine / 'paquet' / 'morte.py'], [racine / 'paquet' / 'lecteur.py'], racine),
+                         [('paquet/morte.py', 'morte')])
 
     def test_corps_jumeaux_d_un_meme_fichier_detectes(self):
         racine = self.depot_fautif()

@@ -10,7 +10,6 @@ ne font que la parcourir. Aucune géométrie n'est recalculée côté sortie.
 from __future__ import annotations
 
 import math
-import re
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal
 
@@ -387,29 +386,6 @@ def arc_en_courbes(x0, y0, r1, r2, angle, grand_arc, sens, x, y) -> list:
 def texte_d(cmds) -> str:
     """Attribut `d` d'un chemin SVG."""
     return ' '.join(' '.join([c[0]] + [nombre(v) for v in c[1:]]) for c in cmds)
-
-
-_ARITE = {'M': 2, 'L': 2, 'Q': 4, 'C': 6, 'Z': 0}
-
-
-def analyser_d(d: str) -> list:
-    """Lit un attribut `d` en commandes absolues M, L, Q, C, Z."""
-    cmds, jetons, i = [], re.findall(r'[MLQCZ]|-?\d+(?:\.\d+)?(?:e-?\d+)?', d), 0
-    while i < len(jetons):
-        op = jetons[i]
-        n = _ARITE[op]
-        cmds.append((op, *[float(v) for v in jetons[i + 1:i + 1 + n]]))
-        i += 1 + n
-    return cmds
-
-
-def transformer(cmds, fx, fy) -> list:
-    """Applique fx aux abscisses et fy aux ordonnées."""
-    sortie = []
-    for c in cmds:
-        v = c[1:]
-        sortie.append((c[0], *[fx(v[i]) if i % 2 == 0 else fy(v[i]) for i in range(len(v))]))
-    return sortie
 
 
 def _courbe(points, n):

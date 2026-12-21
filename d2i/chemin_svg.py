@@ -26,6 +26,7 @@ _FONCTION = re.compile(r'[\s,]*([A-Za-z]+)\s*\(([^()]*)\)')
 
 _UNITES = {'': 1.0, 'px': 1.0, 'pt': 4 / 3, 'pc': 16.0, 'mm': 96 / 25.4, 'cm': 96 / 2.54, 'in': 96.0}
 LONGUEUR_MAX = 64       # une longueur plus longue n'en est pas une, et sa lecture coûterait cher
+REFERENCE_EXTERNE = 'référence externe ignorée'     # l'avertissement d'une référence qui sort du document
 _ARITE = {'M': 2, 'L': 2, 'H': 1, 'V': 1, 'C': 6, 'S': 4, 'Q': 4, 'T': 2, 'A': 7, 'Z': 0}
 
 
