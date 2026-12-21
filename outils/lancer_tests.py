@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import argparse
 import os
-import re
 import subprocess
 import sys
 import tempfile
@@ -73,10 +72,12 @@ def decouvrir(dossier: Path) -> tuple:
 
 
 def travailler(dossier: Path, fichier_ids: Path, options: list) -> int:
-    """Un processus de travail : joue les tests listés dans `fichier_ids`."""
+    """Un processus de travail : joue les tests listés dans `fichier_ids`, et écrit à côté (`.joues`) combien
+    il en a joué — la sortie ne s'analyse pas : le message d'un échec peut citer une autre suite."""
     sys.path.insert(0, str(dossier))
     ids = fichier_ids.read_text(encoding='utf-8').split()
     programme = unittest.main(module=None, argv=['unittest', *options, *ids], exit=False)
+    fichier_ids.with_suffix('.joues').write_text(str(programme.result.testsRun), encoding='utf-8')
     return 0 if programme.result.wasSuccessful() else 1
 
 
@@ -111,7 +112,8 @@ def lancer(dossier: Path, options: list) -> int:
                 print(f'── processus {numero}/{len(groupes)} : {len(groupe)} tests, code {code}')
                 print(texte if (code or options) else '\n'.join(texte.splitlines()[-4:]))
                 echec |= code != 0
-                joues += sum(int(n) for n in re.findall(r'^Ran (\d+) tests?', texte, re.M))
+                compte = Path(temporaire, f'ids{numero}.joues')
+                joues += int(compte.read_text(encoding='utf-8')) if compte.exists() else 0
         finally:        # le lanceur tombé n'abandonne pas ses processus (et Windows ne supprime pas un fichier ouvert)
             for _, _, _, travail in travaux:
                 if travail.poll() is None:

@@ -348,7 +348,8 @@ class ControlesDuDepot(CasDeTest):
         if git:
             for commande in (['init', '-q'], ['add', '-A']):
                 subprocess.run(['git', *commande], cwd=depot, env=self.env, check=True, capture_output=True)
-            for nom in ('outils/controles.sh', 'outils/signaler-echec-ci.py', '.githooks/pre-commit', '.claude/env-report.sh'):
+            for nom in ('outils/controles.sh', 'outils/lancer_tests.py', 'outils/signaler-echec-ci.py', '.githooks/pre-commit',
+                        '.claude/env-report.sh'):
                 subprocess.run(['git', 'update-index', '--chmod=+x', nom], cwd=depot, env=self.env, check=True)
         return depot
 
@@ -460,6 +461,14 @@ class LanceurDeTests(CasDeTest):
         fait = self.lancer(dossier, 3)
         self.assertEqual(fait.returncode, 1, fait.stdout + fait.stderr)
         self.assertIn('voulu', fait.stdout + fait.stderr)
+
+    def test_le_message_d_un_echec_ne_fausse_pas_le_compte(self):
+        """Un test qui cite la sortie d'une autre suite (« Ran 1 test ») a fait compter 223 tests pour 221 sous Windows."""
+        dossier = self.suite(a={'un': 'pass', 'cite': 'self.fail("Ran 1 test in 0.000s\\nRan 1 tests en 0 s")'})
+        fait = self.lancer(dossier, 1)
+        self.assertEqual(fait.returncode, 1, fait.stdout + fait.stderr)
+        self.assertIn('Ran 2 tests', fait.stdout)
+        self.assertNotIn('perdu en route', fait.stderr)
 
     def test_un_seul_processus_donne_le_meme_verdict(self):
         dossier = self.suite(a={'un': 'pass', 'casse': 'raise ValueError("boum")'})
