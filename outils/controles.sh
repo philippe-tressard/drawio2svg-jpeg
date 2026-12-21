@@ -60,7 +60,11 @@ fi
 echo "── Alerte d'échec de la CI branchée sur chaque job"
 "$PYTHON" -B outils/signaler-echec-ci.py --verifier || echec=1
 
-find . -name __pycache__ -type d -prune -exec rm -r {} + 2>/dev/null
+# Le nettoyage reste dans les dossiers du projet : une copie de travail voisine (.claude/worktrees),
+# bibliotheque/ ou un environnement virtuel posé sous la racine ne sont pas à lui.
+for dossier in d2i comparaison outils tests; do
+    [ -d "$dossier" ] && find "$dossier" -name __pycache__ -type d -prune -exec rm -r {} + 2>/dev/null
+done
 if [ "$echec" -ne 0 ]; then echo "ÉCHEC"; exit 1; fi
 if [ "$inconnu" -ne 0 ]; then echo "INCONNU : au moins un contrôle n'a pas pu s'exécuter"; exit 2; fi
 echo "Tout est juste."

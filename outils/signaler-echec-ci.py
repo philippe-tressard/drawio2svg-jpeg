@@ -29,8 +29,7 @@ SCRIPT = 'outils/signaler-echec-ci.py'
 BRANCHE = 'refs/heads/main'
 EVENEMENTS = ('push', 'schedule', 'workflow_dispatch')
 DELAI_HEURES = 6
-_JOB = re.compile(r'^  ([\w-]+):\s*$')
-_PAS = re.compile(r'^      - ')
+_JOB = re.compile(r'^([\w-]+):\s*$')
 
 
 def gh(*arguments: str) -> str:
@@ -62,35 +61,70 @@ def signaler() -> int:
     return 0
 
 
-def jobs_sans_alerte(texte: str) -> list:
-    """Jobs d'un workflow dont le dernier pas n'est pas l'alerte d'échec."""
-    lignes, dans_jobs, jobs, courant = texte.split('\n'), False, {}, None
-    for ligne in lignes:
-        if not ligne.startswith(' ') and ligne.strip() and not ligne.startswith('#'):
-            dans_jobs = ligne.startswith('jobs:')
-            continue
-        if not dans_jobs:
-            continue
-        nom = _JOB.match(ligne)
+def _retrait(ligne: str) -> int:
+    return len(ligne) - len(ligne.lstrip(' '))
+
+
+def pas_par_job(texte: str) -> dict:
+    """Le texte de chaque pas de chaque job d'un workflow : {job: [pas, …]}, `[]` pour un job sans `steps:`.
+    Lu par indentation, quelle qu'elle soit (2 ou 4 espaces, liste de pas au niveau de `steps:` ou en
+    retrait) : une indentation valide qu'on lirait mal ferait trouver zéro job, donc zéro écart."""
+    lignes = [l.rstrip() for l in texte.split('\n') if l.strip() and not l.lstrip().startswith('#')]
+    debut = next((i for i, l in enumerate(lignes) if l.startswith('jobs:')), None)
+    if debut is None:
+        return {}
+    corps = []
+    for ligne in lignes[debut + 1:]:
+        if _retrait(ligne) == 0:
+            break
+        corps.append(ligne)
+    if not corps:
+        return {}
+    niveau_job = _retrait(corps[0])
+    jobs, courant = {}, None
+    for ligne in corps:
+        nom = _JOB.match(ligne.strip()) if _retrait(ligne) == niveau_job else None
         if nom:
             courant = jobs.setdefault(nom.group(1), [])
         elif courant is not None:
-            if _PAS.match(ligne):
-                courant.append('')
-            if courant:
-                courant[-1] += ligne + '\n'
-    return [nom for nom, pas in jobs.items()
+            courant.append(ligne)
+    return {nom: _pas(lignes_du_job) for nom, lignes_du_job in jobs.items()}
+
+
+def _pas(lignes: list) -> list:
+    """Les pas d'un job : à partir de `steps:`, une entrée par ligne « - » au niveau du premier tiret."""
+    pos = next((i for i, l in enumerate(lignes) if re.fullmatch(r'steps:\s*(#.*)?', l.strip())), None)
+    if pos is None:
+        return []
+    niveau_steps, pas, niveau_tiret = _retrait(lignes[pos]), [], None
+    for ligne in lignes[pos + 1:]:
+        tiret = ligne.lstrip().startswith('- ')
+        if niveau_tiret is None and tiret:
+            niveau_tiret = _retrait(ligne)
+        if _retrait(ligne) <= niveau_steps and not tiret:
+            break
+        if tiret and _retrait(ligne) == niveau_tiret:
+            pas.append('')
+        if pas:
+            pas[-1] += ligne + '\n'
+    return pas
+
+
+def jobs_sans_alerte(texte: str) -> list:
+    """Jobs d'un workflow dont le dernier pas n'est pas l'alerte d'échec."""
+    return [nom for nom, pas in pas_par_job(texte).items()
             if not pas or SCRIPT not in pas[-1] or 'if: failure()' not in pas[-1]]
 
 
-def verifier() -> int:
-    fichiers = sorted(WORKFLOWS.glob('*.yml')) + sorted(WORKFLOWS.glob('*.yaml'))
+def verifier(dossier: Path = WORKFLOWS) -> int:
+    fichiers = sorted(dossier.glob('*.yml')) + sorted(dossier.glob('*.yaml'))
     if not fichiers:
-        print(f'ÉCHEC : aucun workflow dans {WORKFLOWS}', file=sys.stderr)
+        print(f'ÉCHEC : aucun workflow dans {dossier}', file=sys.stderr)
         return 1
+    textes = {f: f.read_text(encoding='utf-8') for f in fichiers}
     ecarts = [f'{f.name} : job « {job} » sans alerte d\'échec en dernier pas'
-              for f in fichiers for job in jobs_sans_alerte(f.read_text(encoding='utf-8'))]
-    sans_job = [f.name for f in fichiers if 'jobs:' not in f.read_text(encoding='utf-8')]
+              for f, texte in textes.items() for job in jobs_sans_alerte(texte)]
+    sans_job = [f.name for f, texte in textes.items() if not pas_par_job(texte)]
     for ecart in ecarts + [f'{nom} : aucun job lu' for nom in sans_job]:
         print(f'ÉCHEC : {ecart}', file=sys.stderr)
     if not ecarts and not sans_job:

@@ -1,16 +1,22 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 # SPDX-License-Identifier: Apache-2.0
-"""Outillage du poste : le hook `pre-commit` est EXÉCUTÉ par un vrai `git commit`, dans des dépôts
-jetables. Relire son texte ne prouverait rien : un contrôle qui ne sait pas échouer sort vert.
+"""Outillage du poste : le hook `pre-commit`, `outils/controles.sh` et `outils/signaler-echec-ci.py` sont
+EXÉCUTÉS, dans des dépôts jetables. Relire leur texte ne prouverait rien : un contrôle qui ne sait pas
+échouer sort vert.
 
 Ces essais n'utilisent ni Pillow ni la bibliothèque de draw.io, et ne lisent que le texte et git :
 ils servent au contrôle rapide d'avant commit comme à la CI.
 """
 from __future__ import annotations
 
+import contextlib
+import importlib.util
+import io
 import os
 import shutil
+import stat
 import subprocess
+import sys
 import unittest
 from pathlib import Path
 
@@ -173,6 +179,187 @@ class CrochetPreCommit(CasDeTest):
         """Code 2 de outils/controles.sh : un contrôle n'a pas pu s'exécuter, la CI tranche."""
         d = self.depot(controles=2)
         self.assertEqual(d.commit().returncode, 0)
+
+
+def _charger_signaleur():
+    """outils/signaler-echec-ci.py : le tiret du nom interdit `import`."""
+    spec = importlib.util.spec_from_file_location('signaler_echec_ci', RACINE / 'outils' / 'signaler-echec-ci.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+ALERTE = """      - name: Alerte d'échec
+        if: failure()
+        run: python outils/signaler-echec-ci.py --signaler
+"""
+WORKFLOW_SAIN = f"""name: CI
+on:
+  push:
+    branches: [main]
+jobs:
+  controles:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@abc
+      - name: Contrôles
+        run: sh outils/controles.sh
+{ALERTE}  second:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo
+{ALERTE}"""
+
+
+def reindente(texte: str, pas: int) -> str:
+    """Le même YAML avec `pas` espaces par niveau au lieu de 2 (une indentation valide qui en vaut une autre)."""
+    return '\n'.join(' ' * ((len(l) - len(l.lstrip())) // 2 * pas) + l.lstrip() for l in texte.split('\n'))
+
+
+class AlerteDEchecDeLaCI(CasDeTest):
+    """`signaler-echec-ci.py --verifier` : chaque job finit par l'alerte. Un contrôle qui lit mal un
+    workflow valide sortirait vert sans avoir rien lu — chaque forme fautive est essayée."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.signaleur = _charger_signaleur()
+
+    def sans_alerte(self, texte: str) -> list:
+        return self.signaleur.jobs_sans_alerte(texte)
+
+    def test_workflow_sain(self):
+        self.assertEqual(self.sans_alerte(WORKFLOW_SAIN), [])
+
+    def test_job_sans_alerte(self):
+        fautif = WORKFLOW_SAIN.replace(ALERTE + '  second:', '  second:')
+        self.assertEqual(self.sans_alerte(fautif), ['controles'])
+
+    def test_alerte_qui_n_est_pas_le_dernier_pas(self):
+        fautif = WORKFLOW_SAIN.replace(ALERTE + '  second:', ALERTE + '      - run: echo après\n  second:')
+        self.assertEqual(self.sans_alerte(fautif), ['controles'])
+
+    def test_alerte_sans_condition_d_echec(self):
+        self.assertEqual(self.sans_alerte(WORKFLOW_SAIN.replace('if: failure()', 'if: always()')), ['controles', 'second'])
+
+    def test_une_autre_indentation_est_lue_aussi(self):
+        """Quatre espaces par niveau : valide en YAML. Lu à deux espaces, aucun job n'était trouvé et
+        le contrôle sortait vert sans rien contrôler."""
+        self.assertEqual(self.sans_alerte(reindente(WORKFLOW_SAIN, 4)), [])
+        fautif = reindente(WORKFLOW_SAIN.replace(ALERTE + '  second:', '  second:'), 4)
+        self.assertEqual(self.sans_alerte(fautif), ['controles'])
+
+    def test_liste_de_pas_au_meme_niveau_que_steps(self):
+        sain = WORKFLOW_SAIN.replace('\n      - ', '\n    - ').replace('\n        ', '\n      ')
+        self.assertEqual(self.sans_alerte(sain), [])
+
+    def test_steps_suivi_d_un_commentaire(self):
+        self.assertEqual(self.sans_alerte(WORKFLOW_SAIN.replace('    steps:\n', '    steps: # les pas\n')), [])
+
+    def test_job_sans_pas(self):
+        """Un job qui appelle un workflow réutilisable n'a pas de pas : il n'a donc pas d'alerte."""
+        self.assertEqual(self.sans_alerte(WORKFLOW_SAIN + '  appelle:\n    uses: ./.github/workflows/x.yml\n'), ['appelle'])
+
+    def verifier(self, **fichiers) -> tuple:
+        dossier = self.dossier_temporaire()
+        for nom, texte in fichiers.items():
+            (dossier / nom.replace('__', '.')).write_text(texte, encoding='utf-8')
+        sortie = io.StringIO()
+        with contextlib.redirect_stderr(sortie), contextlib.redirect_stdout(io.StringIO()):
+            code = self.signaleur.verifier(dossier)
+        return code, sortie.getvalue()
+
+    def test_verifier_workflow_sain(self):
+        self.assertEqual(self.verifier(ci__yml=WORKFLOW_SAIN)[0], 0)
+
+    def test_verifier_lit_aussi_les_fichiers_yaml(self):
+        code, message = self.verifier(ci__yaml=WORKFLOW_SAIN.replace(ALERTE + '  second:', '  second:'))
+        self.assertEqual(code, 1)
+        self.assertIn('controles', message)
+
+    def test_verifier_sans_aucun_workflow(self):
+        self.assertEqual(self.verifier()[0], 1)
+
+    def test_verifier_un_fichier_ou_aucun_job_n_est_lu(self):
+        """`jobs:` sans rien d'exploitable dessous : rien n'a été lu, ce n'est pas un vert."""
+        self.assertEqual(self.verifier(ci__yml='name: CI\njobs:\n')[0], 1)
+
+
+def _executable(chemin: Path, texte: str):
+    chemin.write_text(texte, encoding='utf-8')
+    chemin.chmod(chemin.stat().st_mode | stat.S_IXUSR)
+
+
+class ControlesDuDepot(CasDeTest):
+    """`outils/controles.sh` dans une copie jetable : ses sorties (0 juste, 1 écart, 2 INCONNU) et le
+    périmètre de son nettoyage. Les outils tiers sont des témoins : seul le script est jugé."""
+
+    def copie(self, git: bool = True) -> Path:
+        dossier = self.dossier_temporaire()
+        depot = dossier / 'depot'
+        for nom in ('outils/controles.sh', 'outils/signaler-echec-ci.py', '.github/workflows/ci.yml'):
+            (depot / nom).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(RACINE / nom, depot / nom)
+        (depot / 'tests').mkdir()
+        (depot / 'tests' / 'test_ok.py').write_text('import unittest\n\n\nclass T(unittest.TestCase):\n'
+                                                    '    def test(self):\n        pass\n', encoding='utf-8')
+        (depot / '.githooks').mkdir()
+        _executable(depot / '.githooks' / 'pre-commit', '#!/bin/sh\n')
+        (depot / '.claude').mkdir()
+        _executable(depot / '.claude' / 'env-report.sh', '#!/bin/bash\n')
+        # Outils tiers factices : python (sauf `-m reuse`, absent) et reuse (qui réussit toujours).
+        (dossier / 'bin').mkdir()
+        _executable(dossier / 'bin' / 'python', f'#!/bin/sh\nif [ "$1" = -m ] && [ "$2" = reuse ]; then exit 1; fi\n'
+                                                f'exec "{Path(sys.executable).as_posix()}" "$@"\n')
+        _executable(dossier / 'bin' / 'reuse', '#!/bin/sh\nexit 0\n')
+        self.env = {**environnement_git(dossier), 'PYTHON': str(dossier / 'bin' / 'python'),
+                    'PATH': str(dossier / 'bin') + os.pathsep + os.environ['PATH']}
+        self.depot = depot
+        if git:
+            for commande in (['init', '-q'], ['add', '-A']):
+                subprocess.run(['git', *commande], cwd=depot, env=self.env, check=True, capture_output=True)
+            for nom in ('outils/controles.sh', 'outils/signaler-echec-ci.py', '.githooks/pre-commit', '.claude/env-report.sh'):
+                subprocess.run(['git', 'update-index', '--chmod=+x', nom], cwd=depot, env=self.env, check=True)
+        return depot
+
+    def lancer(self, *arguments) -> subprocess.CompletedProcess:
+        return subprocess.run(['sh', 'outils/controles.sh', *arguments], cwd=self.depot, env=self.env,
+                              capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=240)
+
+    def test_un_depot_sain_est_juste(self):
+        self.copie()
+        fait = self.lancer()
+        self.assertEqual((fait.returncode, 'Tout est juste.' in fait.stdout), (0, True), fait.stdout + fait.stderr)
+
+    def test_un_test_en_echec_fait_echouer(self):
+        self.copie()
+        (self.depot / 'tests' / 'test_ko.py').write_text(
+            'import unittest\n\n\nclass T(unittest.TestCase):\n    def test(self):\n        self.fail("x")\n', encoding='utf-8')
+        self.assertEqual(self.lancer().returncode, 1)
+
+    def test_un_script_a_shebang_hors_mode_executable_fait_echouer(self):
+        self.copie()
+        subprocess.run(['git', 'update-index', '--chmod=-x', '.githooks/pre-commit'], cwd=self.depot, env=self.env, check=True)
+        fait = self.lancer()
+        self.assertEqual(fait.returncode, 1, fait.stdout)
+        self.assertIn('.githooks/pre-commit : shebang', fait.stdout)
+
+    def test_hors_d_un_depot_git_le_resultat_est_inconnu_pas_juste(self):
+        self.copie(git=False)
+        fait = self.lancer()
+        self.assertEqual(fait.returncode, 2, fait.stdout + fait.stderr)
+        self.assertIn(INCONNU, fait.stderr)
+
+    def test_le_nettoyage_reste_dans_les_dossiers_du_projet(self):
+        """Il sortait de sa copie : un __pycache__ d'une autre copie de travail ou d'un environnement
+        virtuel posé sous la racine disparaissait aussi."""
+        self.copie()
+        ailleurs = ('.claude/worktrees/autre/d2i', 'bibliotheque/sous', '.venv/lib', 'inconnu')
+        dedans = ('d2i', 'comparaison/sous', 'outils', 'tests/sous')
+        for chemin in ailleurs + dedans:
+            (self.depot / chemin / '__pycache__').mkdir(parents=True)
+        self.assertEqual(self.lancer().returncode, 0)
+        self.assertEqual([c for c in ailleurs if not (self.depot / c / '__pycache__').exists()], [])
+        self.assertEqual([c for c in dedans if (self.depot / c / '__pycache__').exists()], [])
 
 
 if __name__ == '__main__':
