@@ -270,7 +270,7 @@ class _Rendu:
         self._plaquer(encres, rotation_autour(lib.rotation, lib.x, lib.y), (x0, y0, taille[0] / self.k, taille[1] / self.k))
 
 
-def rendre(scene, mesureur, echelle: float = 1.0, pixels_bande: int = PIXELS_BANDE):
+def rendre(scene, mesureur, echelle: float, pixels_bande: int = PIXELS_BANDE):
     """Image Pillow de la scène, à `echelle` pixels par unité du diagramme.
 
     La toile est suréchantillonnée ; au-delà de `pixels_bande`, elle se rend par bandes horizontales
@@ -306,6 +306,6 @@ def rendre(scene, mesureur, echelle: float = 1.0, pixels_bande: int = PIXELS_BAN
         raise ValueError(f'mémoire insuffisante pour une image de {largeur} × {hauteur} pixels : réduire l\'échelle') from None
 
 
-def encoder_jpeg(image, cible, qualite: int = 92) -> None:
+def encoder_jpeg(image, cible, qualite: int) -> None:
     """Écrit l'image en JPEG dans `cible` : un chemin, ou un fichier binaire ouvert."""
     image.save(cible, 'JPEG', quality=qualite, subsampling=CHROMA_4_2_0, optimize=True)

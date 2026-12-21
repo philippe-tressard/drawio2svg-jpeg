@@ -265,7 +265,7 @@ def _police_svg(police, souligne: bool) -> str:
                   text_decoration='underline' if souligne else None)
 
 
-def texte_svg(scene, texte: str = 'drawio', theme: str = 'adaptatif') -> str:
+def texte_svg(scene, texte: str, theme: str) -> str:
     """Le SVG de la scène ; `texte` : « drawio » ou « natif » ; `theme` : « adaptatif » ou « clair »."""
     l, h = scene.largeur, scene.hauteur
     ecrivain = _Ecrivain(texte == 'natif', theme == 'adaptatif')

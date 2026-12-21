@@ -12,7 +12,7 @@ import math
 import re
 from xml.parsers import expat
 
-from .chemin_svg import (LONGUEUR_MAX, Refus, cadrage, essayer, geometrie, lire_transformation, longueur, nombres, part,
+from .chemin_svg import (LONGUEUR_MAX, REFERENCE_EXTERNE, Refus, cadrage, essayer, geometrie, lire_transformation, longueur, nombres, part,
                          references, rogner_fond, rogner_trait)
 from .geometrie_plane import boite_exacte
 from .peinture_svg import DEGRADES, INITIAL, Nuancier, declarations, heriter
@@ -191,7 +191,7 @@ class _Lecture:
     def _use(self, n: _Noeud, ctm: tuple, etat: dict, opacite: float) -> None:
         cible = n.attributs.get('href', '')
         if cible and not cible.startswith('#'):         # hors du document : jamais suivie
-            self.avertir('référence externe ignorée')
+            self.avertir(REFERENCE_EXTERNE)
             return
         r = self.index.get(cible[1:])
         if r is None:
