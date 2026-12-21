@@ -309,7 +309,3 @@ def rendre(scene, mesureur, echelle: float = 1.0, pixels_bande: int = PIXELS_BAN
 def encoder_jpeg(image, cible, qualite: int = 92) -> None:
     """Écrit l'image en JPEG dans `cible` : un chemin, ou un fichier binaire ouvert."""
     image.save(cible, 'JPEG', quality=qualite, subsampling=CHROMA_4_2_0, optimize=True)
-
-
-def ecrire_jpeg(scene, chemin: str, mesureur, echelle: float = 1.0, qualite: int = 92) -> None:
-    encoder_jpeg(rendre(scene, mesureur, echelle), chemin, qualite)

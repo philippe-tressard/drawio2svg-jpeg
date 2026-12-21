@@ -35,14 +35,15 @@ def convertir(cas, base, mesureur):
     try:
         sc = composition.composer_scene(modele.charger(f'{base}.drawio'), mesureur)
         etape = 'écriture du SVG'
-        sortie_svg.ecrire_svg(sc, f'{base}.svg', 'natif' if mesureur else 'drawio', 'clair')
+        with open(f'{base}.svg', 'w', encoding='utf-8', newline='\n') as f:
+            f.write(sortie_svg.texte_svg(sc, 'natif' if mesureur else 'drawio', 'clair'))
         racine = racine_svg(f'{base}.svg')
         nb = sum(1 for e in racine.iter() if e.tag.endswith('}path') or e.tag.endswith('}ellipse')
                  or e.tag.endswith('}rect'))
         if nb < len(cas):
             return etape, f'{nb} tracés pour {len(cas)} sommets', sc.journal.avertissements
         etape = 'écriture du JPEG'
-        sortie_jpeg.ecrire_jpeg(sc, f'{base}.jpg', mesureur, 1.0, 92)
+        sortie_jpeg.encoder_jpeg(sortie_jpeg.rendre(sc, mesureur, 1.0), f'{base}.jpg', 92)
         with Image.open(f'{base}.jpg') as image:
             extremes = image.convert('L').getextrema()
         if extremes[0] > 128:
