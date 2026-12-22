@@ -8,55 +8,17 @@
 # Armé une fois par clone : git config core.hooksPath .githooks && git config pull.ff only
 # Le chemin est RELATIF : chaque worktree joue ainsi son propre hook, pas celui du clone principal.
 #
-# Pourquoi origin/main et pas l'amont de la branche : une branche de lot (celle d'un worktree) n'a
-# pas d'amont, et un contrôle sur `@{u}` y sortait vert à chaque commit. Les PR fusionnées
-# n'avancent que le serveur : sans `git fetch`, un clone dérive d'autant de PR.
-#
-# Garde-fou : tests/test_outillage.py exécute ce hook par un vrai `git commit`, dans des dépôts jetables.
+# Le retard n'est PAS mesuré ici : le contrôle a une source unique dans claude-config
+# (skills/nouveau-projet/retard-amont.sh, claude-config#836), appelée, jamais recopiée — c'est ce
+# hook qui en a été tiré (PR #12). Il y est éprouvé par de vrais `git commit` ; le garde-fou ci-contre,
+# tests/test_outillage.py, vérifie que ce hook l'appelle et en suit le verdict.
 # Dérogation ponctuelle (hors ligne, urgence) : ALLOW_STALE=1 git commit …
-BRANCHE_TRAVAIL=main
 racine=$(git rev-parse --show-toplevel) || exit 1
-origine="origin/$BRANCHE_TRAVAIL"
 
-if [ -z "$ALLOW_STALE" ]; then
-    # Récupération bornée : hors ligne, on juge la dernière copie connue et on le dit.
-    # Jamais de demande d'identifiants : invisible depuis un hook, elle suspendrait le commit.
-    GIT_TERMINAL_PROMPT=0; export GIT_TERMINAL_PROMPT
-    if timeout 1 true 2>/dev/null; then
-        timeout 15 git fetch --quiet origin "$BRANCHE_TRAVAIL" 2>/dev/null
-    else
-        git fetch --quiet origin "$BRANCHE_TRAVAIL" 2>/dev/null
-    fi || echo "⚠ pre-commit : $origine non rafraîchi (hors ligne ?) — INCONNU, jugé sur la dernière copie connue." >&2
-
-    if ! git rev-parse --quiet --verify "refs/remotes/$origine" >/dev/null; then
-        echo "⚠ pre-commit : $origine illisible — retard NON mesuré (INCONNU)." >&2
-    else
-        # La fusion qui resynchronise apporte origin/<branche> : ce qu'elle apporte n'est pas du retard.
-        fusion=$(git rev-parse --quiet --verify MERGE_HEAD)
-        if ! git rev-parse --quiet --verify HEAD >/dev/null; then
-            retard=inconnu   # branche orpheline : aucun commit auquel comparer
-        else
-            retard=$(git rev-list --count "refs/remotes/$origine" --not HEAD $fusion 2>/dev/null) || retard=inconnu
-        fi
-        if [ "$retard" = inconnu ]; then
-            echo "⚠ pre-commit : HEAD sans historique comparable — retard NON mesuré (INCONNU)." >&2
-        elif [ "$retard" -gt 0 ]; then
-            branche=$(git rev-parse --abbrev-ref HEAD)
-            cat >&2 <<MSG
-
-✗ Commit refusé : '$branche' est en retard de $retard commit(s) sur $origine.
-
-  Resynchronise d'abord, puis relance le commit :
-      git merge --ff-only $origine     # branche sans commit propre ($BRANCHE_TRAVAIL comprise)
-      git merge $origine               # branche de lot qui a déjà ses commits
-
-  En dernier recours (hors ligne, urgence) : ALLOW_STALE=1 git commit …
-
-MSG
-            exit 1
-        fi
-    fi
-fi
+BRANCHE_TRAVAIL=main
+retard_amont="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/nouveau-projet/retard-amont.sh"
+if [ -x "$retard_amont" ]; then "$retard_amont" "$BRANCHE_TRAVAIL" || exit 1
+else echo "⚠ pre-commit : $retard_amont absent — retard sur l'amont NON mesuré (INCONNU)." >&2; fi
 
 # Les contrôles rapides ; un INCONNU (reuse absent du poste) n'arrête pas le commit, la CI tranche.
 sh "$racine/outils/controles.sh" --rapide
